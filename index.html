@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>טיבוס</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&family=Assistant:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: sunrise "control room" — a live ops board is the hero, a playable 90s demo is the core, everything else supports it */
+:root{
+  --bg:#FBF7F2; --bg2:#F3ECE3; --surface:#FFFFFF; --ink:#13213B; --ink2:#4A5670; --line:#E6DCCF;
+  --accent:#E8590C; --accent2:#FF8A3D; --accentSoft:#FDE8DA; --sky:#DCEBF7;
+  --go:#1F9D55; --wait:#E0A100; --stop:#D9363E; --goSoft:#DDF3E6; --stopSoft:#FBE0E1; --waitSoft:#FBF0CF;
+  --map:#EEF3EA; --mapLine:#D5DFCF; --road:#FFFFFF; --hill:#DCE6D3;
+  --shadow:0 1px 2px rgba(19,33,59,.06),0 8px 24px -8px rgba(19,33,59,.14);
+  --f-display:"Rubik","Assistant",system-ui,sans-serif;
+  --f-body:"Assistant","Rubik",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1626; --bg2:#121C30; --surface:#17233B; --ink:#F2EEE8; --ink2:#A9B3C7; --line:#26344F;
+  --accent:#FF7A2E; --accent2:#FF9A55; --accentSoft:#3A2618; --sky:#1A2944;
+  --go:#3DD27F; --wait:#F2C230; --stop:#FF5A61; --goSoft:#143326; --stopSoft:#3A1A1E; --waitSoft:#3A3015;
+  --map:#13203A; --mapLine:#1F2E4C; --road:#2B3B5C; --hill:#182842;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -10px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1626; --bg2:#121C30; --surface:#17233B; --ink:#F2EEE8; --ink2:#A9B3C7; --line:#26344F;
+  --accent:#FF7A2E; --accent2:#FF9A55; --accentSoft:#3A2618; --sky:#1A2944;
+  --go:#3DD27F; --wait:#F2C230; --stop:#FF5A61; --goSoft:#143326; --stopSoft:#3A1A1E; --waitSoft:#3A3015;
+  --map:#13203A; --mapLine:#1F2E4C; --road:#2B3B5C; --hill:#182842;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -10px rgba(0,0,0,.6); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.15}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;gap:.5em;border:0;border-radius:12px;padding:.8em 1.3em;font-weight:700;font-family:var(--f-display);font-size:1rem;transition:transform .15s,box-shadow .15s,background .15s;text-decoration:none}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 18px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn-primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.eyebrow{display:inline-flex;align-items:center;gap:.5em;font-size:.82rem;font-weight:700;letter-spacing:.02em;color:var(--accent);background:var(--accentSoft);padding:.3em .8em;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--go);box-shadow:0 0 0 0 var(--go);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--go) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:900;font-size:1.6rem;color:var(--ink);text-decoration:none}
+.logo small{display:block;font-size:.68rem;font-weight:500;color:var(--ink2);margin-top:-4px}
+.logo svg{width:40px;height:40px}
+nav.links{display:flex;gap:22px;font-weight:600}
+nav.links a{color:var(--ink2);text-decoration:none}
+nav.links a:hover{color:var(--accent)}
+@media (max-width:760px){nav.links{display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky) 0%,var(--bg) 78%)}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% auto;width:60vw;height:60vw;max-width:720px;max-height:720px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent2) 35%,transparent),transparent 65%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding-block:56px 64px}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:36px;padding-block:36px 48px}}
+.hero h1{font-size:clamp(2.2rem,5vw,3.9rem);font-weight:900;letter-spacing:-.01em;margin-top:18px}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.hero h1 em::after{content:"";position:absolute;right:0;left:0;bottom:.02em;height:.16em;background:var(--accent2);opacity:.35;border-radius:4px;transform-origin:right;animation:underline 1s .4s both cubic-bezier(.2,.8,.2,1)}
+@keyframes underline{from{transform:scaleX(0)}}
+.hero .lede{font-size:1.18rem;color:var(--ink2);max-width:34ch;margin-top:18px}
+.hero .lede b{color:var(--ink)}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:34px}
+.stat b{display:block;font-family:var(--f-display);font-size:2rem;font-weight:800;line-height:1}
+.stat span{font-size:.88rem;color:var(--ink2)}
+
+/* ops board */
+.board{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.board-head h3{font-size:1rem;font-weight:700}
+.board-head .meta{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--ink2)}
+.clock{font-family:var(--f-mono);font-weight:700;color:var(--ink);background:var(--bg2);padding:.15em .55em;border-radius:6px}
+.map{display:block;width:100%;height:auto;background:var(--map)}
+.board-list{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.board-list > div{padding:10px 12px;border-inline-start:1px solid var(--line);min-width:0}
+.board-list > div:first-child{border-inline-start:0}
+.board-list .n{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:6px}
+.board-list .s{font-size:.78rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){.board-list{grid-template-columns:repeat(2,1fr)}.board-list>div:nth-child(3){border-inline-start:0}.board-list>div:nth-child(n+3){border-top:1px solid var(--line)}}
+.light{width:10px;height:10px;border-radius:50%;flex:none;background:var(--ink2)}
+.light.go{background:var(--go)} .light.wait{background:var(--wait)} .light.stop{background:var(--stop)}
+
+/* sections */
+section{padding-block:88px}
+@media (max-width:700px){section{padding-block:60px}}
+.sec-head{max-width:720px;margin:0 auto 44px;text-align:center;display:grid;gap:14px;justify-items:center}
+.sec-head h2{font-size:clamp(1.9rem,3.8vw,2.9rem);font-weight:800}
+.sec-head h2 span{color:var(--accent)}
+.sec-head p{color:var(--ink2);font-size:1.08rem;max-width:56ch}
+
+/* before / after */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:820px){.ba{grid-template-columns:1fr}}
+.ba-col{border-radius:20px;padding:26px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.ba-col.bad{background:color-mix(in srgb,var(--stopSoft) 55%,var(--surface))}
+.ba-col.good{background:color-mix(in srgb,var(--goSoft) 55%,var(--surface))}
+.ba-col h3{font-size:1.25rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tl li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:baseline}
+.tl .t{font-family:var(--f-mono);font-weight:700;font-size:.9rem;color:var(--ink2)}
+.bad .tl li:last-child,.good .tl li:last-child{font-weight:700}
+
+/* demo */
+#demo{background:var(--bg2);border-block:1px solid var(--line)}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.demo-bar{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.steps{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step-tab{flex:none;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:.35em .9em .35em .7em;font-size:.88rem;font-weight:600;color:var(--ink2);transition:all .2s}
+.step-tab i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);font-size:.75rem;font-family:var(--f-mono);font-weight:700}
+.step-tab.done{color:var(--go);border-color:color-mix(in srgb,var(--go) 40%,var(--line))}
+.step-tab.done i{background:var(--go);color:#fff}
+.step-tab.active{color:var(--accent);border-color:var(--accent);background:var(--accentSoft)}
+.step-tab.active i{background:var(--accent);color:#fff}
+.demo-ctrl{display:flex;gap:8px;align-items:center}
+.progress{height:3px;background:var(--line)}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s linear}
+.stage{padding:28px;min-height:520px;position:relative}
+@media (max-width:600px){.stage{padding:18px;min-height:0}}
+.pane{animation:paneIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes paneIn{from{opacity:.0;transform:translateY(10px)}}
+.pane-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.pane-head h3{font-size:1.6rem;font-weight:800}
+.pane-head p{color:var(--ink2)}
+.kicker{font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:.03em}
+
+/* form */
+.form{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+@media (max-width:820px){.form{grid-template-columns:1fr}}
+.fields{display:grid;gap:18px}
+.field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:.5em .95em;font-weight:600;transition:all .15s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{display:block;font-size:.72rem;font-weight:500;opacity:.7}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inp{width:100%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:.6em .8em;font:inherit;font-family:var(--f-mono);font-weight:700}
+.summary{background:var(--bg2);border-radius:18px;padding:22px;display:grid;gap:14px;align-content:start}
+.summary .big{font-family:var(--f-display);font-size:3.2rem;font-weight:900;line-height:1;color:var(--accent)}
+.buses-viz{display:flex;flex-wrap:wrap;gap:6px}
+.bus-ic{width:34px;height:20px;border-radius:5px 5px 4px 4px;background:var(--accent);position:relative;animation:pop .3s both}
+.bus-ic::before{content:"";position:absolute;inset:4px 4px 8px 4px;background:color-mix(in srgb,#fff 70%,var(--accent));border-radius:2px}
+.bus-ic::after{content:"";position:absolute;bottom:-3px;right:5px;left:5px;height:6px;background:radial-gradient(circle at 4px 3px,var(--ink) 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 4px) 3px,var(--ink) 3px,transparent 3.5px)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:.95rem;border-top:1px dashed var(--line);padding-top:10px}
+.kv span{color:var(--ink2)}
+
+/* bids */
+.bids{display:grid;gap:12px}
+.bid{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:18px;align-items:center;padding:16px 18px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);animation:slideIn .5s cubic-bezier(.2,.8,.2,1) both;transition:border-color .2s,box-shadow .2s}
+.bid:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.bid.chosen{border-color:var(--go);box-shadow:0 0 0 4px var(--goSoft)}
+.bid.pending{opacity:.55;animation:none}
+@keyframes slideIn{from{opacity:0;transform:translateX(-24px)}}
+.co-badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:#fff;font-size:1.05rem}
+.bid h4{font-size:1.05rem}
+.bid .sub{font-size:.82rem;color:var(--ink2)}
+.bid .price{font-family:var(--f-mono);font-weight:700;font-size:1.15rem;text-align:left}
+.bid .price small{display:block;font-family:var(--f-body);font-weight:500;font-size:.75rem;color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:.15em .55em;border-radius:6px;margin-inline-start:6px;vertical-align:middle}
+.tag.cheap{background:var(--goSoft);color:var(--go)}
+.tag.best{background:var(--accentSoft);color:var(--accent)}
+.stars{color:var(--wait);letter-spacing:1px;font-size:.85rem}
+.typing{display:inline-flex;gap:3px}
+.typing b{width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:blink 1.2s infinite}
+.typing b:nth-child(2){animation-delay:.2s}.typing b:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+@media (max-width:700px){.bid{grid-template-columns:auto 1fr auto;gap:10px 12px}.bid .ot{display:none}.bid .act{grid-column:1/-1}.bid .act .btn{width:100%;justify-content:center}}
+
+/* requirements */
+.hint{font-size:.86rem;color:var(--ink2);margin-top:8px;max-width:60ch}
+.zreq{border:1.5px solid var(--wait);background:var(--waitSoft);border-radius:14px;padding:14px;display:grid;gap:8px;animation:pop .3s both}
+.zreq p{font-size:.9rem}
+.zreq .btn{padding:.5em 1em}
+.chip.req::before{content:"+ ";opacity:.6}
+.chip.req[aria-pressed="true"]{background:var(--accentSoft);color:var(--accent);border-color:var(--accent)}
+.chip.req[aria-pressed="true"]::before{content:"✓ ";opacity:1}
+textarea.inp{font-family:var(--f-body);font-weight:500;resize:vertical;min-height:62px;line-height:1.5}
+.reqs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:10px;border-top:1px dashed var(--line)}
+.rq{font-size:.76rem;font-weight:600;padding:.15em .55em;border-radius:6px;background:var(--goSoft);color:var(--go)}
+.rq.no{background:var(--stopSoft);color:var(--stop);text-decoration:line-through}
+.rq.extra{background:var(--waitSoft);color:var(--ink)}
+.conds{margin-top:16px;display:grid;gap:8px}
+.conds .chips{gap:6px}
+.conds p{font-size:.9rem;color:var(--ink2)}
+
+/* contract */
+.contract{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+@media (max-width:860px){.contract{grid-template-columns:1fr}}
+.doc{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--bg);position:relative;overflow:hidden}
+.doc h4{font-size:1.15rem;margin-bottom:14px}
+.doc table{width:100%;border-collapse:collapse;font-size:.95rem}
+.doc td{padding:8px 0;border-bottom:1px dashed var(--line)}
+.doc td:last-child{text-align:left;font-weight:700}
+.doc .hl td{color:var(--accent)}
+.stamp{position:absolute;top:22px;left:22px;border:3px solid var(--go);color:var(--go);font-family:var(--f-display);font-weight:900;padding:.2em .7em;border-radius:10px;transform:rotate(-12deg);font-size:1.3rem;animation:stampIn .5s cubic-bezier(.3,1.6,.5,1) both;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+@keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0}}
+.sig-box{border:2px dashed var(--line);border-radius:14px;background:var(--surface);position:relative;touch-action:none}
+.sig-box canvas{display:block;width:100%;height:150px;cursor:crosshair}
+.sig-box .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink2);pointer-events:none;font-size:.95rem}
+.wa{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.wa-head{background:#0B6E4F;color:#fff;padding:10px 14px;font-weight:700;font-size:.92rem;display:flex;justify-content:space-between}
+.wa-body{background:var(--bg2);padding:12px;display:grid;gap:8px;min-height:120px}
+.msg{background:var(--surface);border-radius:10px 10px 10px 2px;padding:7px 11px;font-size:.88rem;max-width:88%;box-shadow:0 1px 1px rgba(0,0,0,.06);animation:pop .3s both;justify-self:start}
+.msg.me{justify-self:end;background:color-mix(in srgb,var(--goSoft) 80%,var(--surface));border-radius:10px 10px 2px 10px}
+.msg b{display:block;font-size:.75rem;color:var(--accent)}
+
+/* traffic light */
+.tlgrid{display:grid;grid-template-columns:1fr 280px;gap:26px;align-items:start}
+@media (max-width:860px){.tlgrid{grid-template-columns:1fr}}
+.drivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.drv{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);transition:all .3s}
+.drv .lamp{width:30px;height:30px;border-radius:50%;flex:none;background:var(--line);transition:all .3s;position:relative}
+.drv.go{border-color:color-mix(in srgb,var(--go) 45%,var(--line));background:color-mix(in srgb,var(--goSoft) 60%,var(--surface))}
+.drv.go .lamp{background:var(--go);box-shadow:0 0 14px color-mix(in srgb,var(--go) 60%,transparent)}
+.drv.stop{border-color:var(--stop);background:color-mix(in srgb,var(--stopSoft) 70%,var(--surface));animation:shake .5s}
+.drv.stop .lamp{background:var(--stop);box-shadow:0 0 14px color-mix(in srgb,var(--stop) 70%,transparent);animation:pulseR 1s infinite}
+@keyframes pulseR{50%{opacity:.5}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.drv h5{margin:0;font-size:.95rem;font-family:var(--f-display)}
+.drv .sub{font-size:.78rem;color:var(--ink2)}
+.deadline{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:14px;padding:12px 16px;margin-bottom:16px;flex-wrap:wrap}
+.deadline .clock{font-size:1.5rem}
+.meter{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter div{height:100%;background:var(--accent);width:0;transition:width .25s linear}
+.phone{width:260px;max-width:100%;margin:0 auto;border-radius:36px;background:var(--ink);padding:10px;box-shadow:var(--shadow)}
+.phone-in{border-radius:28px;background:var(--bg);overflow:hidden;min-height:440px;display:flex;flex-direction:column}
+.phone-top{display:flex;justify-content:space-between;padding:10px 18px 6px;font-size:.72rem;font-family:var(--f-mono);color:var(--ink2)}
+.phone-body{flex:1;display:flex;flex-direction:column;gap:12px;padding:12px 16px 18px;text-align:center}
+.phone-body .who{font-weight:700;font-family:var(--f-display)}
+.phone-body .trip{font-size:.8rem;color:var(--ink2);background:var(--bg2);border-radius:10px;padding:8px}
+.go-btn{margin:auto auto 0;width:150px;height:150px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--go) 70%,#fff),var(--go));color:#fff;font-family:var(--f-display);font-weight:900;font-size:1.6rem;box-shadow:0 10px 30px -6px color-mix(in srgb,var(--go) 70%,transparent),inset 0 -6px 0 rgba(0,0,0,.15);transition:transform .15s}
+.go-btn:hover{transform:scale(1.04)}
+.go-btn[disabled]{background:var(--line);box-shadow:none;color:var(--ink2);font-size:1.1rem}
+.phone-cap{font-size:.78rem;color:var(--ink2)}
+
+/* live map */
+.live{display:grid;grid-template-columns:1fr 300px;gap:22px}
+@media (max-width:900px){.live{grid-template-columns:1fr}}
+.live .map{border-radius:16px;border:1px solid var(--line)}
+.fleet{display:grid;gap:8px;align-content:start}
+.fleet-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg2)}
+.fleet-item .num{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;font-size:.85rem;font-family:var(--f-mono)}
+.fleet-item .num.late{background:var(--wait)}
+.fleet-item .eta{font-family:var(--f-mono);font-weight:700;font-size:.9rem}
+.fleet-item .sub{font-size:.78rem;color:var(--ink2)}
+.bar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar div{height:100%;background:var(--accent);width:0}
+
+/* finish */
+.finish{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+@media (max-width:860px){.finish{grid-template-columns:1fr}}
+.stamps{width:100%;border-collapse:collapse;font-size:.95rem}
+.stamps th{font-size:.78rem;color:var(--ink2);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
+.stamps td{padding:10px 6px;border-bottom:1px dashed var(--line)}
+.stamps tr{animation:pop .4s both}
+.gps-chip{display:inline-flex;align-items:center;gap:5px;font-size:.75rem;background:var(--goSoft);color:var(--go);padding:.1em .5em;border-radius:6px;font-weight:700}
+.invoice{background:var(--ink);color:var(--bg);border-radius:18px;padding:24px;display:grid;gap:10px;align-content:start}
+.invoice .kv{border-color:color-mix(in srgb,var(--bg) 25%,transparent)}
+.invoice .kv span{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.invoice .total{font-family:var(--f-mono);font-size:2.2rem;font-weight:700;color:var(--accent2)}
+.rate{display:flex;gap:4px;direction:ltr;justify-content:flex-end}
+.rate button{background:none;border:0;font-size:1.8rem;line-height:1;color:color-mix(in srgb,var(--bg) 30%,transparent);padding:0 2px;transition:transform .15s,color .15s}
+.rate button.on{color:var(--wait)}
+.rate button:hover{transform:scale(1.2)}
+
+/* toasts */
+.toasts{position:absolute;left:18px;bottom:18px;display:grid;gap:8px;z-index:5;pointer-events:none;max-width:min(340px,calc(100% - 36px))}
+.toast{background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:.88rem;font-weight:600;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;animation:toastIn .4s cubic-bezier(.2,.8,.2,1) both}
+.toast.out{animation:toastOut .35s forwards}
+.toast .light{width:9px;height:9px}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:900px){.feat{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.feat{grid-template-columns:1fr}}
+.f{padding:24px;border-radius:18px;border:1px solid var(--line);background:var(--surface);display:grid;gap:10px;align-content:start;transition:transform .2s,box-shadow .2s}
+.f:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.f .ic{width:46px;height:46px;border-radius:13px;background:var(--accentSoft);color:var(--accent);display:grid;place-items:center}
+.f .ic svg{width:24px;height:24px}
+.f h3{font-size:1.15rem}
+.f p{color:var(--ink2);font-size:.96rem}
+.f .num{font-family:var(--f-mono);font-weight:700;font-size:.8rem;color:var(--ink2)}
+
+/* sides */
+.sides-tabs{display:inline-flex;background:var(--bg2);border-radius:14px;padding:5px;gap:4px;margin:0 auto 30px;border:1px solid var(--line)}
+.sides-tabs button{border:0;background:transparent;padding:.6em 1.3em;border-radius:10px;font-weight:700;font-family:var(--f-display);color:var(--ink2)}
+.sides-tabs button[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+@media (max-width:860px){.side{grid-template-columns:1fr}}
+.side h3{font-size:2rem;font-weight:800;margin-bottom:12px}
+.side p.lead{color:var(--ink2);margin-bottom:20px}
+.flow{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:14px;counter-reset:f}
+.flow li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;counter-increment:f}
+.flow li::before{content:counter(f);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--accentSoft);color:var(--accent);font-weight:800;font-family:var(--f-mono)}
+.flow b{display:block}
+.flow span{color:var(--ink2);font-size:.94rem}
+.side-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow);display:grid;gap:12px}
+.mini{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg2);font-size:.92rem}
+.mini b{font-family:var(--f-display)}
+.pill{font-size:.75rem;font-weight:700;padding:.2em .6em;border-radius:99px}
+.pill.go{background:var(--goSoft);color:var(--go)} .pill.wait{background:var(--waitSoft);color:var(--wait)} .pill.hot{background:var(--accentSoft);color:var(--accent)}
+
+/* faq */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:10px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 20px}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;font-family:var(--f-display);font-size:1.05rem;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-size:1.4rem;line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding-bottom:18px;color:var(--ink2)}
+
+/* cta */
+.cta{background:var(--ink);color:var(--bg);border-radius:28px;padding:56px 32px;text-align:center;display:grid;gap:18px;justify-items:center;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;inset:auto auto -60% -10%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,transparent),transparent 65%)}
+.cta > *{position:relative}
+.cta h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:900}
+.cta h2 span{color:var(--accent2)}
+.cta p{color:color-mix(in srgb,var(--bg) 75%,transparent);max-width:48ch}
+.cta .btn-ghost{color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body style="margin:0">
+
+
+<div dir="rtl" lang="he">
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="טיבוס">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="22" rx="6" fill="var(--accent)"/><rect x="7" y="13" width="9" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="18" y="13" width="9" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="29" y="13" width="5" height="11" rx="1.5" fill="#fff" opacity=".85"/><circle cx="11" cy="31" r="3.5" fill="var(--ink)"/><circle cx="29" cy="31" r="3.5" fill="var(--ink)"/><path d="M33 4l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="var(--wait)"/></svg>
+      <span>טיבוס<small>ניהול טיולים חכם</small></span>
+    </a>
+    <nav class="links"><a href="#demo">דמו חי</a><a href="#features">מה יש בפנים</a></nav>
+    <a class="btn btn-primary" href="#install">כניסה למערכת</a>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><span class="dot"></span><span id="liveCount">37</span> טיולים פעילים ברגע זה</span>
+      <h1>כל האוטובוסים של הטיול.<br><em>במסך אחד.</em></h1>
+      <p class="lede">מכרז, חתימה ומעקב חי. <b>בלי טלפונים בבוקר הטיול.</b></p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#demo" id="heroDemo">▶ צפה בדמו</a>
+        <a class="btn btn-ghost" href="#install">פתח טיול עכשיו</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b class="mono" data-count="200" data-suffix="+">200+</b><span>מוסדות פעילים</span></div>
+        <div class="stat"><b class="mono" data-count="98" data-suffix="%">98%</b><span>הגעה בזמן</span></div>
+        <div class="stat"><b class="mono" data-count="0">0</b><span>ויכוחים על שעות נוספות</span></div>
+      </div>
+    </div>
+
+    <div class="board" aria-label="לוח בקרה חי לדוגמה">
+      <div class="board-head">
+        <h3>טיול שנתי · ירושלים</h3>
+        <div class="meta"><span class="dot"></span> מעקב חי <span class="clock" id="heroClock">09:12</span></div>
+      </div>
+      <svg class="map" id="heroMap" viewBox="0 0 480 300" role="img" aria-label="מפה עם אוטובוסים בתנועה"></svg>
+      <div class="board-list" id="heroList"></div>
+    </div>
+  </div>
+</div>
+
+
+
+<section id="demo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">דמו אינטראקטיבי</span>
+      <h2>טיול שלם <span>בדקה וחצי</span></h2>
+      <p>הדמו רץ לבד. אפשר לעצור וללחוץ בעצמך.</p>
+    </div>
+
+    <div class="demo" id="demoBox">
+      <div class="demo-bar">
+        <div class="steps" id="steps" role="tablist"></div>
+        <div class="demo-ctrl">
+          <span class="clock" id="demoTimer">0:00</span>
+          <button class="btn btn-primary" id="playBtn" style="padding:.55em 1em">▶ הפעל אוטומטית</button>
+        </div>
+      </div>
+      <div class="progress"><div id="progress"></div></div>
+      <div class="stage" id="stage"></div>
+      <div class="toasts" id="toasts" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">הפלטפורמה המלאה</span>
+      <h2>הכל באתר אחד. <span>בלי להוריד כלום.</span></h2>
+    </div>
+    <div class="feat" id="featGrid"></div>
+  </div>
+</section>
+
+
+
+
+
+<section id="install" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <h2>הטיול הבא שלך<br><span>כבר יכול להיות רגוע.</span></h2>
+      <p>נרשמים בדקה. מקבלים הצעות עוד היום.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <a class="btn btn-primary" href="https://empathy-engine-98.lovable.app/install/manager">כניסה למנהל מוסד</a>
+        <a class="btn btn-ghost" href="https://empathy-engine-98.lovable.app/install/company">כניסה לחברת הסעות</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">© 2026 טיבוס · ניהול טיולים חכם</div></footer>
+</div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,a={},h='')=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.floor(m%60));
+const NS='http://www.w3.org/2000/svg';
+const sv=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+
+/* ---------- map ---------- */
+function buildMap(svg,{n=4,labels=['המוסד','היעד'],zone=null}={}){
+  svg.innerHTML='';
+  const g=sv('g',{});svg.appendChild(g);
+  // grid
+  for(let x=0;x<=480;x+=40)g.appendChild(sv('line',{x1:x,y1:0,x2:x,y2:300,stroke:'var(--mapLine)','stroke-width':1}));
+  for(let y=0;y<=300;y+=40)g.appendChild(sv('line',{x1:0,y1:y,x2:480,y2:y,stroke:'var(--mapLine)','stroke-width':1}));
+  // hills
+  g.appendChild(sv('path',{d:'M0 300 L0 220 Q60 180 120 215 T240 200 T360 170 T480 150 L480 300Z',fill:'var(--hill)'}));
+  g.appendChild(sv('path',{d:'M260 0 Q300 50 360 40 T480 70 L480 0Z',fill:'var(--hill)'}));
+  g.appendChild(sv('ellipse',{cx:90,cy:70,rx:52,ry:26,fill:'var(--sky)',opacity:.9}));
+  // side roads
+  g.appendChild(sv('path',{d:'M0 140 Q120 150 200 120 T480 110',fill:'none',stroke:'var(--road)','stroke-width':5,opacity:.7}));
+  g.appendChild(sv('path',{d:'M150 300 Q170 200 230 160 T300 0',fill:'none',stroke:'var(--road)','stroke-width':4,opacity:.6}));
+  // main route
+  const d='M430 255 C380 250 360 205 310 205 S240 240 200 190 S150 120 110 110 S60 70 55 45';
+  g.appendChild(sv('path',{d,fill:'none',stroke:'var(--road)','stroke-width':12,'stroke-linecap':'round'}));
+  const route=sv('path',{d,fill:'none',stroke:'var(--accent)','stroke-width':3,'stroke-dasharray':'6 8','stroke-linecap':'round',opacity:.55});
+  g.appendChild(route);
+  if(zone){g.appendChild(sv('path',{d:'M15 30 Q60 -5 150 25 Q235 55 235 150 Q232 225 160 215 Q90 205 55 150 Q5 100 15 30Z',fill:'var(--go)','fill-opacity':.12,stroke:'var(--go)','stroke-width':2,'stroke-dasharray':'7 6'}));const zt=sv('text',{x:120,y:190,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--go)','font-family':'Assistant,sans-serif'});zt.textContent=zone;g.appendChild(zt)}
+  const L=route.getTotalLength();
+  const pin=(x,y,txt,c)=>{const p=sv('g',{});p.appendChild(sv('circle',{cx:x,cy:y,r:9,fill:c,stroke:'var(--surface)','stroke-width':3}));const t=sv('text',{x,y:y-15,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'var(--ink)','font-family':'Assistant,sans-serif'});t.textContent=txt;p.appendChild(t);g.appendChild(p)};
+  pin(430,255,labels[0],'var(--ink)');pin(55,45,labels[1],'var(--go)');
+  const buses=[];
+  for(let i=0;i<n;i++){
+    const b=sv('g',{});
+    const halo=sv('circle',{r:16,fill:'var(--accent)',opacity:.18});
+    const body=sv('rect',{x:-13,y:-9,width:26,height:18,rx:5,fill:'var(--accent)',stroke:'var(--surface)','stroke-width':2.5});
+    const t=sv('text',{y:4.5,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#fff','font-family':'JetBrains Mono,monospace'});t.textContent=i+1;
+    b.append(halo,body,t);g.appendChild(b);
+    buses.push({g:b,body,halo});
+  }
+  return{
+    set(i,p,state){const pt=route.getPointAtLength(Math.max(0,Math.min(1,p))*L);buses[i].g.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
+      const c=state==='late'?'var(--wait)':state==='done'?'var(--go)':'var(--accent)';buses[i].body.setAttribute('fill',c);buses[i].halo.setAttribute('fill',c)}
+  };
+}
+
+/* ---------- hero board ---------- */
+const heroMap=buildMap($('#heroMap'),{n:4,labels:['בני ברק','ירושלים']});
+const heroBus=[{p:.62,v:.018,name:'יוסף כהן'},{p:.48,v:.017,name:'משה לוי'},{p:.30,v:.011,name:'דוד מזרחי'},{p:.40,v:.018,name:'אברהם פרץ'}];
+const heroList=$('#heroList');
+heroBus.forEach((b,i)=>heroList.appendChild(el('div',{},`<div class="n"><span class="light go"></span>אוטובוס ${i+1}</div><div class="s" id="hs${i}"></div>`)));
+let hClock=9*60+12, last=performance.now();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function heroTick(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(!reduce){
+    hClock+=dt*2;
+    heroBus.forEach((b,i)=>{b.p+=b.v*dt*(i===2?.6:1);if(b.p>1.05)b.p=0;});
+  }
+  heroBus.forEach((b,i)=>{
+    const late=i===2&&b.p<.95, done=b.p>=1;
+    heroMap.set(i,b.p,done?'done':late?'late':'');
+    const s=$('#hs'+i), dot=s.previousElementSibling.firstElementChild;
+    dot.className='light '+(done?'go':late?'wait':'go');
+    s.textContent=done?'הגיע ליעד':late?'עיכוב קל · '+Math.round((1-b.p)*55)+' דק׳':b.name+' · '+Math.max(1,Math.round((1-b.p)*48))+' דק׳';
+  });
+  $('#heroClock').textContent=hm(hClock);
+  requestAnimationFrame(heroTick);
+}
+requestAnimationFrame(heroTick);
+setInterval(()=>{const c=$('#liveCount');c.textContent=34+Math.floor(Math.random()*7)},4000);
+
+/* ---------- features ---------- */
+const ICONS={
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13 7 4 4"/>',
+  light:'<rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4V5Z"/>',
+  pin:'<path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>'
+};
+const feats=[
+  ['map','מפה חיה','כל האוטובוסים על המסך, עם התראה על עיכוב.','עדכון כל 30 שנ׳'],
+  ['bolt','מכרז ל-5 חברות','משווים מחיר ודירוג. בוחרים בלחיצה.','ליעד או לסיור באזור'],
+  ['pen','חתימה דיגיטלית','הסכם עם כל הדרישות והמחירים מראש.','חתימה מהטלפון'],
+  ['light','רמזור נהגים','מי שלא יצא בזמן מסומן באדום.','שעה לפני יציאה'],
+  ['chat','וואטסאפ אוטומטי','קבוצה לכל הנהגים נפתחת לבד.','0 הודעות ידניות'],
+  ['pin','חשבון לפי GPS','שעת סיום מדויקת. בלי ויכוחים.','דיוק של דקה']
+];
+feats.forEach(([ic,h,p,n])=>$('#featGrid').appendChild(el('div',{class:'f'},`<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[ic]}</svg></div><h3>${h}</h3><p>${p}</p><span class="num">${n}</span>`)));
+
+/* ---------- sides ---------- */
+const sides={
+  m:{h:'פתח טיול. קבל הצעות. סע.',lead:'כל מה שקורה בטיול מרוכז אצלך, מההצעה הראשונה ועד החשבונית.',flow:[['פותחים טיול בדקה','יעד, תאריך, מספר משתתפים. המערכת מחשבת כמה אוטובוסים צריך.'],['מקבלים הצעות','5 חברות מגישות הצעה. רואים מחיר, דירוג ותעריף שעות נוספות.'],['חותמים ונוסעים','הסכם דיגיטלי, רמזור נהגים ומפה חיה ביום הטיול.']],
+     card:`<div class="mini"><b>טיול שנתי · ירושלים</b><span class="pill go">כל הנהגים יצאו</span></div><div class="mini"><span>הצעות שהתקבלו</span><b class="mono">5 / 5</b></div><div class="mini"><span>הצעה נבחרת</span><b>נתיבי ההר · ★4.9</b></div><div class="mini"><span>הגעה משוערת</span><b class="mono">08:47</b></div>`},
+  c:{h:'מכרזים חמים. דירוגים. מוניטין.',lead:'מקבלים בקשות ממוסדות באזור שלכם, ומנהלים את הנהגים מקישור אחד קבוע.',flow:[['מקבלים מכרז פתוח','התראה על טיול חדש עם כל הפרטים. מגישים הצעה בשתי דקות.'],['משבצים נהגים','כל נהג מקבל קישור אישי לטיול שנפתח בדפדפן. בלי לשלוח רשימות בווטסאפ.'],['בונים מוניטין','כל טיול שהסתיים בזמן מעלה את הדירוג שלכם במכרז הבא.']],
+     card:`<div class="mini"><b>מכרז חדש · צפת · 6 אוטובוסים</b><span class="pill hot">נסגר בעוד 2 שע׳</span></div><div class="mini"><span>תלמוד תורה בני ברק</span><span class="pill wait">ממתין להצעה</span></div><div class="mini"><span>הדירוג שלכם</span><b>★4.8 · 126 טיולים</b></div><div class="mini"><span>נהגים פעילים היום</span><b class="mono">14</b></div>`}
+};
+function renderSide(k){
+  const s=sides[k];
+  document.querySelectorAll('.sides-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.side===k));
+  $('#sideBox').innerHTML=`<div class="side pane"><div><h3>${s.h}</h3><p class="lead">${s.lead}</p><ol class="flow">${s.flow.map(([b,t])=>`<li><div><b>${b}</b><span>${t}</span></div></li>`).join('')}</ol><a class="btn btn-primary" href="#install">התחל עכשיו באתר</a></div><div class="side-card">${s.card}</div></div>`;
+}
+if($('#sideBox')){document.querySelectorAll('.sides-tabs button').forEach(b=>b.onclick=()=>renderSide(b.dataset.side));renderSide('m');}
+
+/* ---------- count-up ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||reduce)return;const t=e.target,to=+t.dataset.count,suf=t.dataset.suffix||'';let s=null;const f=n=>{s??=n;const k=Math.min(1,(n-s)/1200);t.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);io.unobserve(t)}));
+document.querySelectorAll('[data-count]').forEach(n=>io.observe(n));
+
+/* =========================================================
+   DEMO
+   ========================================================= */
+const DEST=[{id:'jlm',name:'ירושלים',sub:'1 שע׳ 10 דק׳',base:1450,km:62},{id:'tzf',name:'צפת',sub:'2 שע׳ 40 דק׳',base:2300,km:178},{id:'tvr',name:'טבריה',sub:'2 שע׳ 10 דק׳',base:2100,km:142},{id:'mr',name:'מצפה רמון',sub:'2 שע׳ 50 דק׳',base:2900,km:205}];
+const COS=[
+  {n:'הסעות הגליל',f:.96,r:4.8,ot:180,c:'#2F6FD6',resp:'12 דק׳',trips:212,no:['lift'],ex:{wait:250}},
+  {n:'דרך צלחה',f:.91,r:4.2,ot:230,c:'#8B5CF6',resp:'31 דק׳',trips:88,no:['pa','usb','lift'],ex:{food:120,trunk:80}},
+  {n:'נתיבי ההר',f:1.02,r:4.9,ot:160,c:'#0F9D8A',resp:'8 דק׳',trips:341,no:[],ex:{lift:400}},
+  {n:'קווי השרון',f:.99,r:4.6,ot:190,c:'#D97706',resp:'19 דק׳',trips:154,no:['food'],ex:{pa:60,stops:90}},
+  {n:'אוטובוסי המרכז',f:1.09,r:4.1,ot:250,c:'#BE3455',resp:'44 דק׳',trips:63,no:['belts'],ex:{}}
+];
+const REQ=[
+  {id:'food',name:'העלאת אוכל ושתייה'},{id:'pa',name:'מערכת הגברה ומיקרופון'},{id:'trunk',name:'תא מטען פנוי'},
+  {id:'ac',name:'מיזוג תקין'},{id:'belts',name:'חגורות בכל מושב'},{id:'usb',name:'שקעי טעינה'},
+  {id:'stops',name:'כמה נקודות איסוף'},{id:'wait',name:'נהג צמוד לכל היום'},{id:'lift',name:'מעלון לכיסא גלגלים'}
+];
+const reqName=id=>REQ.find(r=>r.id===id).name;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DRV=['יוסף כהן','משה לוי','דוד מזרחי','אברהם פרץ','יעקב ביטון','שמעון אזולאי','אליהו דהן','חיים פרידמן','נחום גרין','ברוך שפירא','מנחם רוזן','צבי וייס'];
+const STEPS=['פתיחת טיול','מכרז','חתימה','רמזור','מפה חיה','סיום וחשבון'];
+const REG=[{id:'ug',name:'גליל עליון',sub:'צפת, ראש פינה, מירון',base:2600,km:185,nb:'רמת הגולן'},{id:'golan',name:'רמת הגולן',sub:'קצרין, החרמון, נחלים',base:2900,km:215,nb:'גליל עליון'},{id:'kin',name:'כנרת וסביבתה',sub:'טבריה, החוף, עמק הירדן',base:2300,km:150,nb:'רמת הגולן'},{id:'wg',name:'גליל מערבי',sub:'עכו, נהריה, ראש הנקרה',base:2400,km:165,nb:'גליל עליון'}];
+const LIST=()=>S.mode==='zone'?REG:DEST;
+const dWord=()=>S.mode==='zone'?'לסיור ב'+S.dest.name:'ל'+S.dest.name;
+const S={step:0,auto:false,mode:'dest',zoneExtra:0,dest:DEST[0],kids:280,date:'',dep:'08:00',ret:'17:00',req:['pa','trunk','ac'],notes:'',bids:[],chosen:null,signed:false,drivers:[],elapsed:0};
+const busesN=()=>Math.ceil(S.kids/52);
+const timers=new Set();
+const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);return t};
+const every=(fn,ms)=>{const t=setInterval(fn,ms);timers.add(t);return t};
+const clearAll=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers.clear();cancelAnimationFrame(rafId)};
+let rafId=0;
+const stage=$('#stage');
+
+function toast(txt,kind='go'){
+  const t=el('div',{class:'toast'},`<span class="light ${kind}"></span><span>${txt}</span>`);
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200);
+}
+
+function renderSteps(){
+  const box=$('#steps');box.innerHTML='';
+  STEPS.forEach((s,i)=>{
+    const b=el('button',{class:'step-tab'+(i<S.step?' done':'')+(i===S.step?' active':''),role:'tab','aria-selected':i===S.step},`<i>${i<S.step?'✓':i+1}</i>${s}`);
+    b.onclick=()=>{if(i<=maxReached){stopAuto();go(i)}};
+    if(i>maxReached)b.disabled=true;
+    box.appendChild(b);
+  });
+  const act=box.children[S.step];if(act){const br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();if(ar.left<br.left||ar.right>br.right)box.scrollBy({left:ar.left-br.left-20,behavior:'smooth'})}
+}
+let maxReached=0;
+function go(i){
+  clearAll();S.step=i;maxReached=Math.max(maxReached,i);renderSteps();
+  $('#progress').style.width=((i)/(STEPS.length-1)*100)+'%';
+  [step1,step2,step3,step4,step5,step6][i]();
+  if(S.auto)resumeTimer();
+}
+const next=()=>go(Math.min(S.step+1,STEPS.length-1));
+
+/* timer for auto mode */
+let tInt=null;
+function resumeTimer(){clearInterval(tInt);tInt=setInterval(()=>{S.elapsed++;$('#demoTimer').textContent=Math.floor(S.elapsed/60)+':'+pad(S.elapsed%60)},1000)}
+function stopAuto(){if(!S.auto)return;S.auto=false;clearInterval(tInt);$('#playBtn').textContent='▶ המשך אוטומטית'}
+$('#playBtn').onclick=()=>{
+  if(S.auto){stopAuto();clearAll();go(S.step);return}
+  S.auto=true;$('#playBtn').textContent='❚❚ עצור';
+  if(S.step===5&&S.rated){S.elapsed=0;reset()}
+  go(S.step);
+};
+
+function reset(){Object.assign(S,{step:0,zoneExtra:0,bids:[],chosen:null,signed:false,drivers:[],rated:0});maxReached=0}
+
+/* ---- step 1 ---- */
+function step1(){
+  if(!S.date){const d=new Date();d.setDate(d.getDate()+12);S.date=d.toISOString().slice(0,10)}
+  stage.innerHTML=`<div class="pane">
+    <div class="pane-head"><div><div class="kicker">שלב 1 · מנהל המוסד</div><h3>פותחים טיול בדקה</h3></div><p>המערכת מחשבת לבד כמה אוטובוסים צריך.</p></div>
+    <div class="form">
+      <div class="fields">
+        <div class="field"><label>סוג הטיול</label><div class="chips" id="mode"><button class="chip" data-mode="dest" aria-pressed="${S.mode==='dest'}">נסיעה ליעד<small>מנקודה לנקודה וחזרה</small></button><button class="chip" data-mode="zone" aria-pressed="${S.mode==='zone'}">סיור באזור<small>מחיר קבוע ליום, בלי לפרט תחנות</small></button></div></div>
+        <div class="field"><label>${S.mode==='zone'?'באיזה אזור מסיירים?':'לאן נוסעים?'}</label><div class="chips" id="dests">${LIST().map(d=>`<button class="chip" data-id="${d.id}" aria-pressed="${d.id===S.dest.id}">${d.name}<small>${d.sub}</small></button>`).join('')}</div>${S.mode==='zone'?'<p class="hint">בתוך האזור נוסעים לכל מקום ועוצרים כמה שרוצים. יציאה מהאזור רק באישור באתר, במחיר שנקבע מראש בהצעה.</p>':''}</div>
+        <div class="field"><label for="kids">מספר משתתפים: <span class="mono" id="kidsV">${S.kids}</span></label><input type="range" id="kids" min="50" max="620" step="10" value="${S.kids}"></div>
+        <div class="field"><label>מה צריך באוטובוס? <span style="font-weight:500;color:var(--ink2)">(אפשר לבחור כמה)</span></label><div class="chips" id="reqs">${REQ.map(r=>`<button class="chip req" data-id="${r.id}" aria-pressed="${S.req.includes(r.id)}">${r.name}</button>`).join('')}</div></div>
+        <div class="field"><label for="notes">דרישות נוספות</label><textarea class="inp" id="notes" rows="2" placeholder="למשל: עצירה לתפילת מנחה בדרך חזרה, מקום לארגזי ציוד">${esc(S.notes)}</textarea></div>
+        <div class="row2">
+          <div class="field"><label for="dt">תאריך</label><input class="inp" type="date" id="dt" value="${S.date}"></div>
+          <div class="field"><label>שעות</label><div class="row2"><input class="inp" id="dep" type="time" value="${S.dep}" aria-label="יציאה"><input class="inp" id="ret" type="time" value="${S.ret}" aria-label="חזרה"></div></div>
+        </div>
+      </div>
+      <div class="summary">
+        <div class="kicker">סיכום הבקשה</div>
+        <div><span class="big" id="busN">${busesN()}</span> <b>אוטובוסים</b></div>
+        <div class="buses-viz" id="busViz"></div>
+        <div class="kv"><span>${S.mode==='zone'?'אזור':'יעד'}</span><b id="sumDest"></b></div>
+        <div class="kv"><span>יציאה וחזרה</span><b class="mono" id="sumT">${S.dep}–${S.ret}</b></div>
+        <div class="kv"><span>דרישות מיוחדות</span><b id="sumReq"></b></div>
+        <div class="kv"><span>יישלח ל</span><b>5 חברות מדורגות באזור</b></div>
+        <button class="btn btn-primary" id="publish" style="justify-content:center;margin-top:6px">פרסם מכרז ←</button>
+      </div>
+    </div></div>`;
+  const viz=()=>{const v=$('#busViz');v.innerHTML='';for(let i=0;i<busesN();i++){const b=el('div',{class:'bus-ic'});b.style.animationDelay=i*30+'ms';v.appendChild(b)}$('#busN').textContent=busesN()};
+  viz();
+  const sumD=()=>$('#sumDest').textContent=S.mode==='zone'?S.dest.name+' · מחיר קבוע ליום':S.dest.name+' · '+S.dest.km+' ק״מ';sumD();
+  $('#mode').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.dataset.mode===S.mode)return;S.mode=b.dataset.mode;S.dest=LIST()[0];clearAll();step1()};
+  $('#dests').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.dest=LIST().find(d=>d.id===b.dataset.id);document.querySelectorAll('#dests .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));sumD()};
+  $('#kids').oninput=e=>{S.kids=+e.target.value;$('#kidsV').textContent=S.kids;viz()};
+  const sumReq=()=>{$('#sumReq').textContent=(S.req.length?S.req.length+' דרישות':'ללא')+(S.notes.trim()?' + הערה':'')};sumReq();
+  $('#reqs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.id;S.req=S.req.includes(id)?S.req.filter(x=>x!==id):[...S.req,id];b.setAttribute('aria-pressed',S.req.includes(id));sumReq()};
+  $('#notes').oninput=e=>{S.notes=e.target.value;sumReq()};
+  $('#dt').onchange=e=>S.date=e.target.value;
+  const tu=()=>{S.dep=$('#dep').value;S.ret=$('#ret').value;$('#sumT').textContent=S.dep+'–'+S.ret};
+  $('#dep').onchange=tu;$('#ret').onchange=tu;
+  $('#publish').onclick=()=>{S.bids=[];S.chosen=null;S.signed=false;S.zoneExtra=0;toast('המכרז נשלח ל-5 חברות');next()};
+  if(S.auto){
+    later(()=>{if(S.mode!=='zone')$('#mode [data-mode="zone"]').click();else $('#dests .chip[data-id="ug"]').click()},900);
+    let k=S.kids;const target=340;
+    later(()=>{const iv=every(()=>{k+=10;if(k>=target){k=target;clearInterval(iv)}const r=$('#kids');r.value=k;r.dispatchEvent(new Event('input'))},60)},1700);
+    later(()=>{if(!S.req.includes('food'))$('#reqs .chip[data-id="food"]').click()},3000);
+    if(!S.notes){const txt='עצירה לתפילת מנחה בדרך חזרה';let j=0;later(()=>every(()=>{if(j>txt.length)return;const n=$('#notes');n.value=txt.slice(0,j++);n.dispatchEvent(new Event('input'))},50),3700)}
+    later(()=>$('#publish').click(),6400);
+  }
+}
+
+/* ---- step 2 ---- */
+function step2(){
+  const nB=busesN();
+  if(!S.bids.length){
+    S.bids=COS.map((c,i)=>{const base=Math.round(nB*S.dest.base*c.f/10)*10;const missing=S.req.filter(r=>c.no.includes(r));const extras=S.req.filter(r=>c.ex[r]&&!missing.includes(r)).map(r=>({id:r,amt:c.ex[r]*nB}));const price=base+extras.reduce((a,e)=>a+e.amt,0);return{...c,i,base,price,missing,extras,zx:Math.round(c.f*420/10)*10,arrived:false}});
+    const min=Math.min(...S.bids.map(b=>b.price));
+    S.bids.forEach(b=>b.score=b.r*100-(b.price/min-1)*500-b.ot/8-b.missing.length*90);
+  }
+  const min=Math.min(...S.bids.map(b=>b.price));
+  const best=S.bids.reduce((a,b)=>b.score>a.score?b:a);
+  stage.innerHTML=`<div class="pane">
+    <div class="pane-head"><div><div class="kicker">שלב 2 · מכרז שקוף</div><h3>ההצעות מגיעות</h3></div><p><span class="mono" id="arrived">0</span>/5 הצעות · ${nB} אוטובוסים ${dWord()}${S.req.length?' · '+S.req.length+' דרישות':''}</p></div>
+    <div class="bids" id="bids"></div></div>`;
+  const box=$('#bids');
+  const order=[2,0,3,1,4];
+  const reqRow=b=>S.req.length?`<div class="reqs"><span class="sub">עומדת ב-${S.req.length-b.missing.length}/${S.req.length} דרישות:</span>${S.req.map(r=>{if(b.missing.includes(r))return`<span class="rq no">${reqName(r)}</span>`;const e=b.extras.find(x=>x.id===r);return e?`<span class="rq extra">${reqName(r)} +${fmt(e.amt)}</span>`:`<span class="rq">✓ ${reqName(r)}</span>`}).join('')}</div>`:'';
+  const draw=()=>{
+    box.innerHTML='';
+    const list=[...S.bids].sort((a,b)=>(b.arrived-a.arrived)||(a.arrived?a.price-b.price:order.indexOf(a.i)-order.indexOf(b.i)));
+    list.forEach(b=>{
+      const stars='★'.repeat(Math.round(b.r))+'☆'.repeat(5-Math.round(b.r));
+      const d=el('div',{class:'bid'+(b.arrived?'':' pending')+(S.chosen===b.i?' chosen':'')});
+      d.innerHTML=b.arrived?`<div class="co-badge" style="background:${b.c}">${b.n[0]}</div>
+        <div style="min-width:0"><h4>${b.n}${b.price===min?'<span class="tag cheap">הזולה</span>':''}${b===best?'<span class="tag best">מומלצת</span>':''}</h4><div class="sub"><span class="stars">${stars}</span> ${b.r} · ${b.trips} טיולים · ענו תוך ${b.resp}</div></div>
+        <div class="ot sub" style="text-align:center">שעה נוספת<br><b class="mono" style="color:var(--ink)">${fmt(b.ot)}</b></div>
+        <div class="price">${fmt(b.price)}<small>${fmt(b.price/nB)} לאוטובוס</small></div>
+        <div class="act"><button class="btn ${S.chosen===b.i?'btn-primary':'btn-ghost'}" data-pick="${b.i}">${S.chosen===b.i?'✓ נבחרה':'בחר'}</button></div>${reqRow(b)}${S.mode==='zone'?`<div class="reqs"><span class="sub">בתוך האזור: ללא הגבלת תחנות · יציאה ל${S.dest.nb}, רק באישור באתר:</span><span class="rq extra">+${fmt(b.zx)} לאוטובוס</span></div>`:''}`
+        :`<div class="co-badge" style="background:var(--line)"></div><div><h4>${b.n}</h4><div class="sub">מכינים הצעה <span class="typing"><b></b><b></b><b></b></span></div></div>`;
+      box.appendChild(d);
+    });
+    $('#arrived').textContent=S.bids.filter(b=>b.arrived).length;
+  };
+  box.onclick=e=>{const p=e.target.closest('[data-pick]');if(!p)return;stopAuto();choose(+p.dataset.pick)};
+  function choose(i){S.chosen=i;draw();toast('נבחרה: '+S.bids[i].n);if(S.bids[i].missing.length)toast('שים לב: לא כולל '+S.bids[i].missing.map(reqName).join(', '),'wait');later(next,S.bids[i].missing.length?2200:900)}
+  draw();
+  const pending=order.filter(i=>!S.bids[i].arrived);
+  let t=500;
+  pending.forEach(i=>{t+=700+Math.random()*700;later(()=>{S.bids[i].arrived=true;draw();toast('הצעה חדשה: '+S.bids[i].n+' · '+fmt(S.bids[i].price),'wait')},t)});
+  if(S.auto)later(()=>choose(best.i),t+2200);
+}
+
+/* ---- step 3 ---- */
+function step3(){
+  const b=S.bids[S.chosen??2]; if(S.chosen==null)S.chosen=b.i;
+  const nB=busesN();
+  stage.innerHTML=`<div class="pane">
+    <div class="pane-head"><div><div class="kicker">שלב 3 · הסכם מחייב</div><h3>חותמים מהטלפון</h3></div><p>אחרי החתימה נפתחת קבוצת וואטסאפ לבד.</p></div>
+    <div class="contract">
+      <div class="doc" id="doc">
+        <h4>הסכם הסעה · ${b.n}</h4>
+        <table>
+          ${S.mode==='zone'?`<tr><td>אזור הסיור</td><td>${S.dest.name}</td></tr><tr><td>נסיעה בתוך האזור</td><td>כלולה, ללא הגבלת תחנות</td></tr><tr class="hl"><td>יציאה ל${S.dest.nb}</td><td><span class="mono">${fmt(b.zx)}</span> לאוטובוס, באישור באתר</td></tr>`:`<tr><td>יעד</td><td>${S.dest.name}</td></tr>`}
+          <tr><td>תאריך</td><td class="mono">${S.date.split('-').reverse().join('.')}</td></tr>
+          <tr><td>אוטובוסים</td><td>${nB} × 50 מקומות</td></tr>
+          <tr><td>יציאה · חזרה</td><td class="mono">${S.dep} · ${S.ret}</td></tr>
+          <tr><td>מחיר כולל</td><td class="mono">${fmt(b.price)}</td></tr>
+          <tr class="hl"><td>שעה נוספת לאוטובוס</td><td class="mono">${fmt(b.ot)}</td></tr>
+          <tr><td>שעת סיום נקבעת לפי</td><td>חותמת GPS</td></tr>
+        </table>
+        ${S.req.length||S.notes.trim()?`<div class="conds"><b>תנאים מיוחדים בהסכם</b><div class="chips">${S.req.map(r=>b.missing.includes(r)?`<span class="rq no">${reqName(r)} · לא כלול</span>`:`<span class="rq">✓ ${reqName(r)}</span>`).join('')}</div>${S.notes.trim()?`<p>הערות: ${esc(S.notes.trim())}</p>`:''}</div>`:''}
+        ${S.signed?'<div class="stamp">נחתם ✓</div>':''}
+      </div>
+      <div style="display:grid;gap:14px;align-content:start">
+        <div id="sigArea" ${S.signed?'hidden':''}>
+          <div class="sig-box"><canvas id="sig"></canvas><div class="ph" id="ph">חתום כאן באצבע או בעכבר</div></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="signBtn" disabled>חתום על ההסכם</button>
+            <button class="btn btn-ghost" id="quick">חתימה מהירה</button>
+          </div>
+        </div>
+        <div class="wa" id="wa" ${S.signed?'':'hidden'}>
+          <div class="wa-head"><span>טיול ${S.dest.name} · ${b.n}</span><span>${nB+2} משתתפים</span></div>
+          <div class="wa-body" id="waBody"></div>
+        </div>
+      </div>
+    </div></div>`;
+  if(S.signed){fillWA(false);return}
+  const cv=$('#sig'),ctx=cv.getContext('2d');
+  const fit=()=>{const r=cv.getBoundingClientRect();cv.width=r.width*2;cv.height=r.height*2;ctx.scale(2,2);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=getComputedStyle(document.body).color};
+  fit();
+  let drawing=false,ink=0;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...pos(e));$('#ph').hidden=true;stopAuto()};
+  cv.onpointermove=e=>{if(!drawing)return;ctx.lineTo(...pos(e));ctx.stroke();ink++;if(ink>12)$('#signBtn').disabled=false};
+  cv.onpointerup=()=>drawing=false;
+  const autoSign=()=>{$('#ph').hidden=true;const w=cv.getBoundingClientRect().width;let t=0;ctx.beginPath();ctx.moveTo(w*.78,90);
+    const iv=every(()=>{t+=.04;const x=w*.78-t*w*.56,y=80+Math.sin(t*14)*22*(1-t*.5)+Math.cos(t*5)*8;ctx.lineTo(x,y);ctx.stroke();if(t>=1){clearInterval(iv);$('#signBtn').disabled=false;if(S.auto)later(sign,500)}},22)};
+  $('#quick').onclick=autoSign;
+  $('#signBtn').onclick=sign;
+  function sign(){S.signed=true;$('#doc').insertAdjacentHTML('beforeend','<div class="stamp">נחתם ✓</div>');$('#sigArea').hidden=true;$('#wa').hidden=false;toast('ההסכם נחתם. נשלח עותק לשני הצדדים');fillWA(true)}
+  if(S.auto)later(autoSign,1200);
+}
+function fillWA(anim){
+  const b=S.bids[S.chosen];const body=$('#waBody');body.innerHTML='';
+  const msgs=[['טיבוס','הקבוצה נוצרה אוטומטית עבור הטיול. כל העדכונים יישלחו לכאן.'],['סדרן · '+b.n,'שובצו '+busesN()+' נהגים. כל נהג קיבל קישור עם פרטי הטיול.'],[DRV[0],'מאשר. אהיה בנקודת האיסוף 07:40 בעזרת ה׳.'],['me','תודה רבה, נתראה!']];
+  msgs.forEach(([w,t],i)=>{const f=()=>body.appendChild(el('div',{class:'msg'+(w==='me'?' me':'')},(w==='me'?'':`<b>${w}</b>`)+t));anim?later(f,500+i*900):f()});
+  if(S.auto)later(next,anim?5200:1500);
+}
+
+/* ---- step 4 ---- */
+function step4(){
+  const nB=busesN();
+  const shown=Math.min(nB,8);
+  if(!S.drivers.length)S.drivers=Array.from({length:shown},(_,i)=>({name:DRV[i],plate:(Math.floor(10+Math.random()*89))+'-'+(Math.floor(100+Math.random()*899))+'-'+(Math.floor(10+Math.random()*89)),st:'idle'}));
+  const lateIdx=Math.min(2,shown-1);
+  stage.innerHTML=`<div class="pane">
+    <div class="pane-head"><div><div class="kicker">שלב 4 · בוקר הטיול</div><h3>מנגנון הרמזור</h3></div><p>עד 07:15 כל נהג צריך ללחוץ ״יצאתי״.${nB>shown?` מוצגים ${shown} מתוך ${nB}.`:''}</p></div>
+    <div class="tlgrid">
+      <div>
+        <div class="deadline"><span class="clock" id="tclock">07:00</span><div class="meter"><div id="tmeter"></div></div><b id="tcount" class="mono">0/${shown}</b></div>
+        <div class="drivers" id="drv"></div>
+      </div>
+      <div>
+        <div class="phone"><div class="phone-in">
+          <div class="phone-top"><span id="pclock">07:00</span><span>tivus.co.il/d/4821</span></div>
+          <div class="phone-body">
+            <div class="who" id="pwho">${S.drivers[lateIdx].name}</div>
+            <div class="trip">${S.dest.name} · איסוף 07:40<br>${S.bids[S.chosen].n}</div>
+            ${S.req.length?`<div class="trip" style="text-align:right"><b>לבדוק לפני יציאה:</b><br>${S.req.filter(r=>!S.bids[S.chosen].missing.includes(r)).map(reqName).join('<br>')}</div>`:''}
+            <button class="go-btn" id="goBtn">יצאתי</button>
+            <div class="phone-cap">לחץ במקום הנהג</div>
+          </div>
+        </div></div>
+      </div>
+    </div></div>`;
+  const drv=$('#drv');
+  const draw=()=>{drv.innerHTML='';S.drivers.forEach((d,i)=>drv.appendChild(el('div',{class:'drv '+(d.st==='go'?'go':d.st==='stop'?'stop':'')},`<div class="lamp"></div><div><h5>${d.name}</h5><div class="sub mono">${d.plate} · ${d.st==='go'?'יצא '+d.t:d.st==='stop'?'לא יצא! התראה נשלחה':'ממתין'}</div></div>`)));
+    const n=S.drivers.filter(d=>d.st==='go').length;$('#tcount').textContent=n+'/'+shown};
+  draw();
+  let m=7*60;
+  const press=(i)=>{const d=S.drivers[i];if(d.st==='go')return;d.st='go';d.t=hm(m);draw();
+    if(i===lateIdx){$('#goBtn').disabled=true;$('#goBtn').textContent='✓ יצאת';toast(d.name+' יצא. כל הרמזורים ירוקים')}
+    if(S.drivers.every(x=>x.st==='go')){toast('כל הנהגים בדרך','go');later(next,S.auto?2200:2600)}};
+  $('#goBtn').onclick=()=>{stopAuto();press(lateIdx)};
+  const order=S.drivers.map((_,i)=>i).filter(i=>i!==lateIdx);
+  const at=order.map((_,k)=>7*60+2+Math.round(k*(11/Math.max(1,order.length))));
+  every(()=>{
+    if(m>=7*60+30)return;
+    m+=1;$('#tclock').textContent=hm(m);$('#pclock').textContent=hm(m);
+    $('#tmeter').style.width=Math.min(100,(m-420)/15*100)+'%';
+    order.forEach((i,k)=>{if(m>=at[k])press(i)});
+    if(m===7*60+15&&S.drivers[lateIdx].st!=='go'){S.drivers[lateIdx].st='stop';draw();toast(S.drivers[lateIdx].name+' לא יצא. הסדרן קיבל התראה','stop')}
+    if(S.auto&&m===7*60+22)press(lateIdx);
+  },420);
+}
+
+/* ---- step 5 ---- */
+function step5(){
+  const nB=Math.min(busesN(),6);
+  stage.innerHTML=`<div class="pane">
+    <div class="pane-head"><div><div class="kicker">שלב 5 · יום הטיול</div><h3>כל האוטובוסים על המפה</h3></div><p class="mono" id="lclock">07:40</p></div>
+    <div class="live">
+      <svg class="map" id="liveMap" viewBox="0 0 480 300" role="img" aria-label="מפה חיה"></svg>
+      <div class="fleet" id="fleet"></div>
+    </div></div>`;
+  const map=buildMap($('#liveMap'),{n:nB,labels:['המוסד',S.dest.name],zone:S.mode==='zone'?'אזור הסיור · '+S.dest.name:null});
+  const fleet=$('#fleet');
+  let asked=false,resolved=S.mode!=='zone';
+  const askZone=()=>{const b=S.bids[S.chosen],amt=b.zx*busesN();
+    const card=el('div',{class:'zreq'},`<b>בקשה מראש הטיול</b><p>לצאת מ${S.dest.name} ל${S.dest.nb} לביקור נוסף</p><div class="kv"><span>תוספת לפי ההסכם</span><b class="mono">${fmt(b.zx)} × ${busesN()} = ${fmt(amt)}</b></div><div style="display:flex;gap:8px"><button class="btn btn-primary" id="zOk">אשר</button><button class="btn btn-ghost" id="zNo">לא עכשיו</button></div>`);
+    fleet.prepend(card);toast('בקשה ליציאה מהאזור ממתינה לאישורך','wait');
+    $('#zOk').onclick=()=>{S.zoneExtra=amt;resolved=true;card.innerHTML=`<b>✓ אושר</b><p>היציאה ל${S.dest.nb} אושרה ונרשמה בחשבון. הנהגים קיבלו עדכון בקישור.</p>`;toast('היציאה מהאזור אושרה ונשמרה')};
+    $('#zNo').onclick=()=>{resolved=true;card.remove();toast('הבקשה נדחתה. האוטובוסים נשארים באזור','wait')};
+    if(S.auto)later(()=>{const o=$('#zOk');o&&o.click()},2200)};
+  const bs=Array.from({length:nB},(_,i)=>({p:-i*.035,v:.07+Math.random()*.012,late:i===1}));
+  bs.forEach((b,i)=>fleet.appendChild(el('div',{class:'fleet-item'},`<div class="num" id="fn${i}">${i+1}</div><div><div style="font-weight:700;font-size:.9rem">${S.drivers[i]?.name||DRV[i]}</div><div class="sub" id="fs${i}">יוצא</div><div class="bar"><div id="fb${i}"></div></div></div><div class="eta" id="fe${i}"></div>`)));
+  const tripMin=S.dest.km*1.05+15;
+  let clock=7*60+40, lt=performance.now(), toldLate=false, toldStop=false, done=false;
+  const tick=now=>{
+    const dt=Math.min(.1,(now-lt)/1000);lt=now;
+    clock+=dt*tripMin/12;
+    bs.forEach((b,i)=>{
+      let v=b.v;
+      if(b.late&&b.p>.25&&b.p<.42)v*=.15;
+      b.p=Math.min(1,b.p+v*dt);
+      const late=b.late&&b.p>.25&&b.p<.42;
+      map.set(i,Math.max(0,b.p),b.p>=1?'done':late?'late':'');
+      $('#fb'+i).style.width=Math.max(0,b.p)*100+'%';
+      $('#fn'+i).className='num'+(late?' late':'');
+      const rem=Math.max(0,(1-b.p)*tripMin/0.82);
+      $('#fs'+i).textContent=b.p>=1?'הגיע ליעד':b.p<=0?'יוצא מהמוסד':late?'עצר בתחנת דלק':Math.round(60+Math.random()*2+i)+' קמ״ש';
+      $('#fe'+i).textContent=b.p>=1?'✓':hm(clock+rem);
+      if(late&&!toldLate){toldLate=true;toast('אוטובוס 2 עצר בתחנת דלק. עיכוב צפוי של 9 דק׳','wait')}
+    });
+    if(!toldStop&&bs[0].p>.5){toldStop=true;toast(S.mode==='zone'?'אוטובוס 1 נכנס לאזור הסיור':'אוטובוס 1 עבר את חצי הדרך')}
+    if(!asked&&S.mode==='zone'&&bs[0].p>.72){asked=true;askZone()}
+    $('#lclock').textContent='שעה '+hm(clock);
+    if(!done&&resolved&&bs.every(b=>b.p>=1)){done=true;toast('כל האוטובוסים הגיעו ל'+S.dest.name);later(next,2400);return}
+    rafId=requestAnimationFrame(tick);
+  };
+  rafId=requestAnimationFrame(tick);
+}
+
+/* ---- step 6 ---- */
+function step6(){
+  const b=S.bids[S.chosen];const nB=busesN();
+  const [rh,rm]=S.ret.split(':').map(Number);const agreed=rh*60+rm;
+  const shown=Math.min(nB,6);
+  const extras=[0,8,42,0,17,0].slice(0,shown);
+  const rows=extras.map((x,i)=>({name:S.drivers[i]?.name||DRV[i],end:agreed+x,ot:x>10?Math.ceil(x/15)*.25:0}));
+  const otHours=rows.reduce((a,r)=>a+r.ot,0);
+  const otCost=otHours*b.ot;
+  stage.innerHTML=`<div class="pane">
+    <div class="pane-head"><div><div class="kicker">שלב 6 · סוף היום</div><h3>החשבון נסגר לבד</h3></div><p>שעת הסיום של כל אוטובוס נרשמה לפי GPS.</p></div>
+    <div class="finish">
+      <div style="overflow-x:auto">
+        <table class="stamps"><thead><tr><th>אוטובוס</th><th>נהג</th><th>סיום בפועל</th><th>שעה נוספת</th></tr></thead><tbody>
+        ${rows.map((r,i)=>`<tr style="animation-delay:${i*120}ms"><td class="mono">${i+1}</td><td>${r.name}</td><td><span class="mono">${hm(r.end)}</span> <span class="gps-chip">● GPS</span></td><td class="mono">${r.ot?r.ot+' שע׳':'—'}</td></tr>`).join('')}
+        </tbody></table>
+        <p style="font-size:.85rem;color:var(--ink2);margin-top:10px">חריגה של עד 10 דקות לא נספרת. מעבר לכך מחושב ברבעי שעה, לפי ההסכם החתום.${S.mode==='zone'?' לפי ה-GPS, כל האוטובוסים נשארו באזור המאושר.':''}</p>
+      </div>
+      <div class="invoice">
+        <div style="font-weight:700">${b.n} · ${S.dest.name}</div>
+        <div class="kv"><span>מחיר בסיס</span><b class="mono">${fmt(b.base)}</b></div>
+        ${b.extras.length?`<div class="kv"><span>תוספות לדרישות</span><b class="mono">${fmt(b.price-b.base)}</b></div>`:''}
+        <div class="kv"><span>שעות נוספות (${otHours} × ${fmt(b.ot)})</span><b class="mono">${fmt(otCost)}</b></div>
+        ${S.zoneExtra?`<div class="kv"><span>יציאה ל${S.dest.nb} (אושרה באתר)</span><b class="mono">${fmt(S.zoneExtra)}</b></div>`:''}
+        <div class="kv"><span>סה״כ לתשלום</span><span></span></div>
+        <div class="total" id="total">₪0</div>
+        <div class="kv" style="align-items:center"><span>דרג את החברה</span><div class="rate" id="rate">${[1,2,3,4,5].map(n=>`<button data-r="${n}" aria-label="${n} כוכבים">★</button>`).join('')}</div></div>
+        <button class="btn btn-primary" id="again" style="justify-content:center;margin-top:6px">↺ התחל טיול חדש</button>
+      </div>
+    </div></div>`;
+  const total=b.price+otCost+(S.zoneExtra||0);let s=null;
+  const f=n=>{s??=n;const k=Math.min(1,(n-s)/1400);$('#total').textContent=fmt(total*(1-Math.pow(1-k,3)));if(k<1)rafId=requestAnimationFrame(f)};rafId=requestAnimationFrame(f);
+  const setR=r=>{S.rated=r;document.querySelectorAll('#rate button').forEach(x=>x.classList.toggle('on',+x.dataset.r<=r))};
+  $('#rate').onclick=e=>{const x=e.target.closest('button');if(!x)return;setR(+x.dataset.r);toast('תודה! הדירוג נשמר לחברה')};
+  $('#again').onclick=()=>{stopAuto();reset();S.elapsed=0;$('#demoTimer').textContent='0:00';go(0)};
+  $('#progress').style.width='100%';
+  if(S.auto)later(()=>{setR(5);toast('הדמו הסתיים. אפשר לנסות בעצמך מכל שלב');S.auto=false;clearInterval(tInt);$('#playBtn').textContent='▶ הפעל שוב'},2600);
+}
+
+go(0);
+const dio=new IntersectionObserver(es=>{if(es[0].isIntersecting){dio.disconnect();if(!S.auto&&S.step===0)$('#playBtn').click()}},{threshold:.35});
+dio.observe($('#demoBox'));
+})();
+</script>
+
+</body>
+</html>
