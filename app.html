@@ -91,6 +91,8 @@ main.dash{padding-block:28px 60px;display:grid;gap:22px}
 .stepper i{flex:1;height:5px;border-radius:9px;background:var(--line)}
 .stepper i.on{background:var(--accent)}
 .stepper-l{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink2)}
+.route{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:right}
+.route span{color:var(--ink2)}
 .empty{color:var(--ink2);text-align:center;padding:30px 10px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
 .row:last-child{border-bottom:0}
@@ -155,21 +157,22 @@ function toast(t,k='go'){const e=document.createElement('div');e.className='toas
 
 const COS=[{n:'הסעות הגליל',c:'#2F6FD6',r:4.8},{n:'דרך צלחה',c:'#8B5CF6',r:4.2},{n:'נתיבי ההר',c:'#0F9D8A',r:4.9},{n:'קווי השרון',c:'#D97706',r:4.6},{n:'אוטובוסי המרכז',c:'#BE3455',r:4.1}];
 const REQ=['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','תא מטען פנוי','מיזוג תקין','חגורות בכל מושב','כמה נקודות איסוף','נהג צמוד לכל היום'];
+const routeBox=(from,dep,to,ret,zone)=>`<div class="route"><span>יציאה מ:</span><b>${esc(from)} · <span class="mono" style="color:inherit">${dep}</span></b><span>${zone?'אזור הסיור:':'יעד:'}</span><b>${esc(to)}</b><span>חזרה:</span><b><span class="mono" style="color:inherit">${ret}</span> · לאותה נקודה</b></div>`;
 const STAGES=['מכרז','נחתם','יום הטיול','הסתיים'];
 
 /* ---------------- state (per visit) ---------------- */
 const M={logged:false,sel:0,trips:[
-  {id:1,name:'טיול שנתי · ירושלים',type:'נסיעה ליעד',date:'היום',buses:7,stage:2,req:['מערכת הגברה ומיקרופון','תא מטען פנוי'],company:'נתיבי ההר',price:16420,
+  {id:1,name:'טיול שנתי · ירושלים',to:'ירושלים',from:'בני ברק, רחוב רבי עקיבא 100',dep:'08:00',ret:'17:00',type:'נסיעה ליעד',date:'היום',buses:7,stage:2,req:['מערכת הגברה ומיקרופון','תא מטען פנוי'],company:'נתיבי ההר',price:16420,
    fleet:[['יוסף כהן','go','בדרך · 18 דק׳'],['משה לוי','wait','עצר לתדלוק · 27 דק׳'],['דוד מזרחי','go','בדרך · 21 דק׳'],['אברהם פרץ','go','בדרך · 19 דק׳'],['יעקב ביטון','go','הגיע ליעד'],['שמעון אזולאי','go','בדרך · 24 דק׳'],['אליהו דהן','go','בדרך · 22 דק׳']]},
-  {id:2,name:'סיור באזור · גליל עליון',type:'סיור באזור',date:'כ״ח בטבת',buses:6,stage:0,req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','נהג צמוד לכל היום'],
+  {id:2,name:'סיור באזור · גליל עליון',to:'גליל עליון',from:'בני ברק, רחוב רבי עקיבא 100',dep:'07:00',ret:'19:00',type:'סיור באזור',date:'כ״ח בטבת',buses:6,stage:0,req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','נהג צמוד לכל היום'],
    offers:[{co:2,price:15900,ot:160,zx:430,miss:[]},{co:0,price:15120,ot:180,zx:400,miss:[]},{co:3,price:15540,ot:190,zx:410,miss:['העלאת אוכל ושתייה']},{co:1,price:14380,ot:230,zx:380,miss:['מערכת הגברה ומיקרופון']}]},
-  {id:3,name:'יום כיף · חוף הכנרת',type:'נסיעה ליעד',date:'לפני שבועיים',buses:5,stage:3,req:['מיזוג תקין'],company:'הסעות הגליל',price:11800,ot:180,
+  {id:3,name:'יום כיף · חוף הכנרת',to:'חוף הכנרת',from:'בני ברק, רחוב רבי עקיבא 100',dep:'08:00',ret:'17:00',type:'נסיעה ליעד',date:'לפני שבועיים',buses:5,stage:3,req:['מיזוג תקין'],company:'הסעות הגליל',price:11800,ot:180,
    ends:[['יוסף כהן','17:00',0],['משה לוי','17:06',0],['דוד מזרחי','17:38',.5],['אברהם פרץ','17:00',0],['יעקב ביטון','17:14',.25]]}
 ]};
 const C={logged:false,tab:'tenders',open:null,tenders:[
-  {id:1,inst:'תלמוד תורה אור החיים',what:'סיור באזור · גליל עליון',date:'כ״ח בטבת',buses:6,closes:'נסגר בעוד 5 שעות',req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','נהג צמוד לכל היום'],st:'open'},
-  {id:2,inst:'ישיבה קטנה נחלת שלמה',what:'נסיעה ליעד · ירושלים',date:'ג׳ בשבט',buses:4,closes:'נסגר מחר',req:['תא מטען פנוי'],st:'open'},
-  {id:3,inst:'מוסדות בית יעקב',what:'נסיעה ליעד · צפת',date:'י׳ בשבט',buses:9,closes:'נסגר בעוד 3 ימים',req:['מיזוג תקין','חגורות בכל מושב','כמה נקודות איסוף'],st:'open'}],
+  {id:1,inst:'תלמוד תורה אור החיים',what:'סיור באזור · גליל עליון',from:'בני ברק, רחוב רבי עקיבא 100',dep:'07:00',ret:'19:00',date:'כ״ח בטבת',buses:6,closes:'נסגר בעוד 5 שעות',req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','נהג צמוד לכל היום'],st:'open'},
+  {id:2,inst:'ישיבה קטנה נחלת שלמה',what:'נסיעה ליעד · ירושלים',from:'אלעד, רחוב רבי יהודה הנשיא 5',dep:'08:00',ret:'16:30',date:'ג׳ בשבט',buses:4,closes:'נסגר מחר',req:['תא מטען פנוי'],st:'open'},
+  {id:3,inst:'מוסדות בית יעקב',what:'נסיעה ליעד · צפת',from:'מודיעין עילית, שדרות קרית ספר 20',dep:'07:00',ret:'19:00',date:'י׳ בשבט',buses:9,closes:'נסגר בעוד 3 ימים',req:['מיזוג תקין','חגורות בכל מושב','כמה נקודות איסוף'],st:'open'}],
   drivers:[['יוסף כהן','050-1112233','go','יצא · 07:02'],['משה לוי','052-4445566','go','יצא · 07:05'],['דוד מזרחי','054-7778899','stop','לא יצא · התראה נשלחה'],['אברהם פרץ','053-2223344','go','יצא · 07:09'],['נחום גרין','050-9998877','gray','פנוי היום']]};
 const D={stage:0,checks:{}};
 
@@ -214,7 +217,7 @@ function manager(){
   T.forEach((t,i)=>{
     const pill=t.stage===0?`<span class="pill wait">${(t.offers||[]).length}/5 הצעות</span>`:t.stage===1?'<span class="pill go">נחתם</span>':t.stage===2?'<span class="pill hot">● בדרך עכשיו</span>':'<span class="pill gray">הסתיים</span>';
     const b=document.createElement('button');b.className='trip';b.setAttribute('aria-pressed',i===M.sel);
-    b.innerHTML=`<div class="trip-top"><div><h4>${esc(t.name)}</h4><div class="meta">${t.date} · ${t.buses} אוטובוסים · ${t.type}</div></div>${pill}</div>
+    b.innerHTML=`<div class="trip-top"><div><h4>${esc(t.name)}</h4><div class="meta">${t.date} · ${t.buses} אוטובוסים · מ${esc(t.from.split(',')[0])} ${t.type==='סיור באזור'?'לסיור ב':'ל'}${esc(t.to)}</div></div>${pill}</div>
       <div class="stepper">${STAGES.map((_,k)=>`<i class="${k<=t.stage?'on':''}"></i>`).join('')}</div><div class="stepper-l">${STAGES.map(s=>`<span>${s}</span>`).join('')}</div>`;
     b.onclick=()=>{M.sel=i;manager();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth'})};
     list.appendChild(b);
@@ -224,7 +227,7 @@ function manager(){
 }
 function detail(t){
   const d=$('#detail');
-  const head=`<div class="panel-h"><h3>${esc(t.name)}</h3><span class="small">${t.date} · ${t.buses} אוטובוסים</span></div>`;
+  const head=`<div class="panel-h"><h3>${esc(t.name)}</h3><span class="small">${t.date} · ${t.buses} אוטובוסים</span></div><div class="panel-b" style="padding-bottom:0">${routeBox(t.from,t.dep,t.to,t.ret,t.type==='סיור באזור')}</div>`;
   const reqs=t.req.length?`<div><div class="small" style="margin-bottom:6px">דרישות מהאוטובוס</div><div class="chips">${t.req.map(r=>`<span class="chip">${r}</span>`).join('')}</div></div>`:'';
   if(t.stage===0){
     const offers=t.offers||[];const min=offers.length?Math.min(...offers.map(o=>o.price)):0;
@@ -268,6 +271,8 @@ function newTrip(){
     f.innerHTML=`<form class="form" id="nf"><h3>טיול חדש</h3>
       <div><label>סוג הטיול</label><div class="seg" id="sType"><button type="button" data-v="dest" aria-pressed="${type==='dest'}">נסיעה ליעד</button><button type="button" data-v="zone" aria-pressed="${type==='zone'}">סיור באזור (מחיר קבוע ליום)</button></div></div>
       <div><label>${type==='dest'?'לאן נוסעים?':'באיזה אזור?'}</label><div class="seg" id="sPlace">${places.map(p=>`<button type="button" data-v="${p}" aria-pressed="${p===place}">${p}</button>`).join('')}</div></div>
+      <div><label for="nFrom">מאיפה יוצאים? (כתובת האיסוף)</label><input class="inp" id="nFrom" value="בני ברק, רחוב רבי עקיבא 100"></div>
+      <div class="g2"><div><label for="nDep">שעת יציאה</label><input class="inp mono" id="nDep" type="time" value="08:00"></div><div><label for="nRet">שעת חזרה</label><input class="inp mono" id="nRet" type="time" value="17:00"></div></div>
       <div class="g2"><div><label for="nKids">מספר משתתפים</label><input class="inp mono" id="nKids" type="number" min="10" value="300"></div><div><label for="nDate">תאריך</label><input class="inp" id="nDate" value="ט״ו בשבט"></div></div>
       <div><label>מה צריך באוטובוס?</label><div class="seg" id="sReq">${REQ.map(r=>`<button type="button" data-v="${r}" aria-pressed="${req.has(r)}">${r}</button>`).join('')}</div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary">פרסם מכרז ל-5 חברות</button><button type="button" class="btn btn-ghost" id="nCancel">ביטול</button></div></form>`;
@@ -277,7 +282,7 @@ function newTrip(){
     $('#nCancel').onclick=()=>f.innerHTML='';
     $('#nf').onsubmit=e=>{e.preventDefault();
       const kids=Math.max(10,+$('#nKids').value||300),buses=Math.ceil(kids/52),base={'ירושלים':1450,'צפת':2300,'טבריה':2100,'מצפה רמון':2900}[place]||2600;
-      const t={id:Date.now(),name:(type==='dest'?'טיול · ':'סיור באזור · ')+place,type:type==='dest'?'נסיעה ליעד':'סיור באזור',date:$('#nDate').value||'בקרוב',buses,stage:0,req:[...req],offers:[]};
+      const t={id:Date.now(),name:(type==='dest'?'טיול · ':'סיור באזור · ')+place,to:place,from:$('#nFrom').value.trim()||'לא צוין',dep:$('#nDep').value||'08:00',ret:$('#nRet').value||'17:00',type:type==='dest'?'נסיעה ליעד':'סיור באזור',date:$('#nDate').value||'בקרוב',buses,stage:0,req:[...req],offers:[]};
       M.trips.unshift(t);M.sel=0;toast('המכרז נשלח ל-5 חברות');manager();
       [2,0,3,1,4].forEach((co,k)=>later(()=>{const miss=t.req.filter((_,j)=>(co+j)%4===3);t.offers.push({co,price:Math.round(buses*base*[.96,.91,1.02,.99,1.09][co]/10)*10,ot:[180,230,160,190,250][co],zx:[400,380,430,410,450][co],miss});toast('הצעה חדשה מ'+COS[co].n,'wait');if(location.hash==='#manager'&&!$('#nf'))manager()},2500+k*2600));
     };
@@ -311,6 +316,7 @@ function company(){
       const el=document.createElement('div');el.className='trip';el.style.cursor='default';
       const st=t.st==='open'?`<span class="pill hot">${t.closes}</span>`:t.st==='sent'?'<span class="pill wait">הצעה הוגשה · ממתין להחלטה</span>':'<span class="pill go">✓ זכית במכרז</span>';
       el.innerHTML=`<div class="trip-top"><div><h4>${t.what}</h4><div class="meta">${t.inst} · ${t.date} · ${t.buses} אוטובוסים</div></div>${st}</div>
+        ${routeBox(t.from,t.dep,t.what.split(' · ')[1],t.ret,t.what.startsWith('סיור'))}
         <div class="chips">${t.req.map(r=>`<span class="chip">${r}</span>`).join('')}</div>
         ${t.st==='open'&&C.open!==t.id?`<div><button class="btn btn-primary btn-sm" data-open="${t.id}">הגש הצעה</button></div>`:''}
         ${t.st==='sent'?`<div class="small">הגשת ${fmt(t.bid)} לאוטובוס · שעה נוספת ${fmt(t.ot)}</div>`:''}
@@ -356,7 +362,8 @@ function driver(){
   const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   view.innerHTML=`<main class="wrap"><div class="driver">
     <div class="dcard"><div class="small">שלום, דוד מזרחי · הסעות הגליל</div><h2>טיול שנתי · ירושלים</h2>
-      <div class="row"><span>איסוף</span><b>07:40 · רחוב הרב קוק 12, בני ברק</b></div>
+      <div class="row"><span>איסוף</span><b>07:40 · בני ברק, רחוב רבי עקיבא 100</b></div>
+      <div class="row"><span>יעד</span><b>ירושלים</b></div>
       <div class="row"><span>אוטובוס</span><b class="mono">3 מתוך 4</b></div>
       <div class="row"><span>חזרה</span><b class="mono">17:00</b></div>
       <div class="row"><span>אחראי מטעם המוסד</span><b class="mono">050-1234567</b></div></div>

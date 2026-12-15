@@ -582,7 +582,7 @@ const STEPS=['פתיחת טיול','מכרז','חתימה','רמזור','מפה 
 const REG=[{id:'ug',name:'גליל עליון',sub:'צפת, ראש פינה, מירון',base:2600,km:185,nb:'רמת הגולן'},{id:'golan',name:'רמת הגולן',sub:'קצרין, החרמון, נחלים',base:2900,km:215,nb:'גליל עליון'},{id:'kin',name:'כנרת וסביבתה',sub:'טבריה, החוף, עמק הירדן',base:2300,km:150,nb:'רמת הגולן'},{id:'wg',name:'גליל מערבי',sub:'עכו, נהריה, ראש הנקרה',base:2400,km:165,nb:'גליל עליון'}];
 const LIST=()=>S.mode==='zone'?REG:DEST;
 const dWord=()=>S.mode==='zone'?'לסיור ב'+S.dest.name:'ל'+S.dest.name;
-const S={ready:{},step:0,auto:false,mode:'dest',zoneExtra:0,dest:DEST[0],kids:280,date:'',dep:'08:00',ret:'17:00',req:['pa','trunk','ac'],notes:'',bids:[],chosen:null,signed:false,drivers:[],elapsed:0};
+const S={ready:{},step:0,auto:false,mode:'dest',zoneExtra:0,dest:DEST[0],kids:280,date:'',from:'בני ברק, רחוב רבי עקיבא 100',dep:'08:00',ret:'17:00',req:['pa','trunk','ac'],notes:'',bids:[],chosen:null,signed:false,drivers:[],elapsed:0};
 const busesN=()=>Math.ceil(S.kids/52);
 const timers=new Set();
 const SL=1.9;
@@ -652,6 +652,7 @@ function step1(){
       <div class="fields">
         <div class="field"><label>סוג הטיול</label><div class="chips" id="mode"><button class="chip" data-mode="dest" aria-pressed="${S.mode==='dest'}">נסיעה ליעד<small>מנקודה לנקודה וחזרה</small></button><button class="chip" data-mode="zone" aria-pressed="${S.mode==='zone'}">סיור באזור<small>מחיר קבוע ליום, בלי לפרט תחנות</small></button></div></div>
         <div class="field"><label>${S.mode==='zone'?'באיזה אזור מסיירים?':'לאן נוסעים?'}</label><div class="chips" id="dests">${LIST().map(d=>`<button class="chip" data-id="${d.id}" aria-pressed="${d.id===S.dest.id}">${d.name}<small>${d.sub}</small></button>`).join('')}</div>${S.mode==='zone'?'<p class="hint">בתוך האזור נוסעים לכל מקום ועוצרים כמה שרוצים. יציאה מהאזור רק באישור באתר, במחיר שנקבע מראש בהצעה.</p>':''}</div>
+        <div class="field"><label for="from">מאיפה יוצאים? (כתובת האיסוף)</label><input class="inp" id="from" value="${esc(S.from)}" style="font-family:var(--f-body)"></div>
         <div class="field"><label for="kids">מספר משתתפים: <span class="mono" id="kidsV">${S.kids}</span></label><input type="range" id="kids" min="50" max="620" step="10" value="${S.kids}"></div>
         <div class="field"><label>מה צריך באוטובוס? <span style="font-weight:500;color:var(--ink2)">(אפשר לבחור כמה)</span></label><div class="chips" id="reqs">${REQ.map(r=>`<button class="chip req" data-id="${r.id}" aria-pressed="${S.req.includes(r.id)}">${r.name}</button>`).join('')}</div></div>
         <div class="field"><label for="notes">דרישות נוספות</label><textarea class="inp" id="notes" rows="2" placeholder="למשל: עצירה לתפילת מנחה בדרך חזרה, מקום לארגזי ציוד">${esc(S.notes)}</textarea></div>
@@ -664,6 +665,7 @@ function step1(){
         <div class="kicker">סיכום הבקשה</div>
         <div><span class="big" id="busN">${busesN()}</span> <b>אוטובוסים</b></div>
         <div class="buses-viz" id="busViz"></div>
+        <div class="kv"><span>יציאה מ</span><b id="sumFrom">${esc(S.from)}</b></div>
         <div class="kv"><span>${S.mode==='zone'?'אזור':'יעד'}</span><b id="sumDest"></b></div>
         <div class="kv"><span>יציאה וחזרה</span><b class="mono" id="sumT">${S.dep}–${S.ret}</b></div>
         <div class="kv"><span>דרישות מיוחדות</span><b id="sumReq"></b></div>
@@ -680,6 +682,7 @@ function step1(){
   const sumReq=()=>{$('#sumReq').textContent=(S.req.length?S.req.length+' דרישות':'ללא')+(S.notes.trim()?' + הערה':'')};sumReq();
   $('#reqs').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.id;S.req=S.req.includes(id)?S.req.filter(x=>x!==id):[...S.req,id];b.setAttribute('aria-pressed',S.req.includes(id));sumReq()};
   $('#notes').oninput=e=>{S.notes=e.target.value;sumReq()};
+  $('#from').oninput=e=>{S.from=e.target.value;$('#sumFrom').textContent=S.from};
   $('#dt').onchange=e=>S.date=e.target.value;
   const tu=()=>{S.dep=$('#dep').value;S.ret=$('#ret').value;$('#sumT').textContent=S.dep+'–'+S.ret};
   $('#dep').onchange=tu;$('#ret').onchange=tu;
@@ -705,7 +708,7 @@ function step2(){
   const min=Math.min(...S.bids.map(b=>b.price));
   const best=S.bids.reduce((a,b)=>b.score>a.score?b:a);
   stage.innerHTML=`<div class="pane">
-    <div class="pane-head"><div><div class="kicker">שלב 2 · מכרז שקוף</div><h3>ההצעות מגיעות</h3></div><p><span class="mono" id="arrived">0</span>/5 הצעות · ${nB} אוטובוסים ${dWord()}${S.req.length?' · '+S.req.length+' דרישות':''}</p></div>
+    <div class="pane-head"><div><div class="kicker">שלב 2 · מכרז שקוף</div><h3>ההצעות מגיעות</h3></div><p><span class="mono" id="arrived">0</span>/5 הצעות · ${nB} אוטובוסים · מ${esc(S.from.split(',')[0])} ${dWord()}${S.req.length?' · '+S.req.length+' דרישות':''}</p></div>
     <div class="bids" id="bids"></div></div>`;
   const box=$('#bids');
   const order=[2,0,3,1,4];
@@ -747,6 +750,7 @@ function step3(){
         <table>
           ${S.mode==='zone'?`<tr><td>אזור הסיור</td><td>${S.dest.name}</td></tr><tr><td>נסיעה בתוך האזור</td><td>כלולה, ללא הגבלת תחנות</td></tr><tr class="hl"><td>יציאה ל${S.dest.nb}</td><td><span class="mono">${fmt(b.zx)}</span> לאוטובוס, באישור באתר</td></tr>`:`<tr><td>יעד</td><td>${S.dest.name}</td></tr>`}
           <tr><td>תאריך</td><td class="mono">${S.date.split('-').reverse().join('.')}</td></tr>
+          <tr><td>נקודת יציאה</td><td>${esc(S.from)}</td></tr>
           <tr><td>אוטובוסים</td><td>${nB} × 50 מקומות</td></tr>
           <tr><td>יציאה · חזרה</td><td class="mono">${S.dep} · ${S.ret}</td></tr>
           <tr><td>מחיר כולל</td><td class="mono">${fmt(b.price)}</td></tr>
@@ -811,7 +815,7 @@ function step4(){
           <div class="phone-top"><span id="pclock">07:00</span><span>tivus.co.il/d/4821</span></div>
           <div class="phone-body">
             <div class="who" id="pwho">${S.drivers[lateIdx].name}</div>
-            <div class="trip">${S.dest.name} · איסוף 07:40<br>${S.bids[S.chosen].n}</div>
+            <div class="trip">איסוף 07:40 · ${esc(S.from)}<br>אל: ${S.dest.name}<br>${S.bids[S.chosen].n}</div>
             ${S.req.length?`<div class="trip" style="text-align:right"><b>לבדוק לפני יציאה:</b><br>${S.req.filter(r=>!S.bids[S.chosen].missing.includes(r)).map(reqName).join('<br>')}</div>`:''}
             <button class="go-btn" id="goBtn">יצאתי</button>
             <div class="phone-cap">לחץ במקום הנהג</div>
@@ -849,7 +853,7 @@ function step5(){
       <svg class="map" id="liveMap" viewBox="0 0 480 300" role="img" aria-label="מפה חיה"></svg>
       <div class="fleet" id="fleet"></div>
     </div></div>`;
-  const map=buildMap($('#liveMap'),{n:nB,labels:['המוסד',S.dest.name],zone:S.mode==='zone'?'אזור הסיור · '+S.dest.name:null});
+  const map=buildMap($('#liveMap'),{n:nB,labels:[S.from.split(',')[0],S.dest.name],zone:S.mode==='zone'?'אזור הסיור · '+S.dest.name:null});
   const fleet=$('#fleet');
   let asked=false,resolved=S.mode!=='zone';
   const askZone=()=>{const b=S.bids[S.chosen],amt=b.zx*busesN();
