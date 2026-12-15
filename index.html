@@ -130,6 +130,12 @@ section{padding-block:88px}
 .progress{height:3px;background:var(--line)}
 .progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .3s linear}
 .stage{padding:28px;min-height:520px;position:relative}
+.explain{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px 22px;background:var(--accentSoft);border-bottom:1px solid var(--line)}
+.explain p{flex:1;min-width:220px;font-size:1.02rem;line-height:1.55}
+.explain p b{color:var(--accent)}
+.explain .nav{display:flex;gap:8px}
+.btn.ready{animation:nudge 1.6s infinite}
+@keyframes nudge{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 28%,transparent)}}
 @media (max-width:600px){.stage{padding:18px;min-height:0}}
 .pane{animation:paneIn .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes paneIn{from{opacity:.0;transform:translateY(10px)}}
@@ -353,7 +359,7 @@ footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
       <span>טיבוס<small>ניהול טיולים חכם</small></span>
     </a>
     <nav class="links"><a href="#demo">דמו חי</a><a href="#features">מה יש בפנים</a></nav>
-    <a class="btn btn-primary" href="#install">כניסה למערכת</a>
+    <a class="btn btn-primary" href="app.html">כניסה למערכת</a>
   </div>
 </header>
 
@@ -366,7 +372,7 @@ footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
       <p class="lede">מכרז, חתימה ומעקב חי. <b>בלי טלפונים בבוקר הטיול.</b></p>
       <div class="ctas">
         <a class="btn btn-primary" href="#demo" id="heroDemo">▶ צפה בדמו</a>
-        <a class="btn btn-ghost" href="#install">פתח טיול עכשיו</a>
+        <a class="btn btn-ghost" href="app.html#manager">פתח טיול עכשיו</a>
       </div>
       <div class="stats">
         <div class="stat"><b class="mono" data-count="200" data-suffix="+">200+</b><span>מוסדות פעילים</span></div>
@@ -392,8 +398,8 @@ footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow">דמו אינטראקטיבי</span>
-      <h2>טיול שלם <span>בדקה וחצי</span></h2>
-      <p>הדמו רץ לבד. אפשר לעצור וללחוץ בעצמך.</p>
+      <h2>טיול שלם, <span>שלב אחרי שלב</span></h2>
+      <p>עוברים בקצב שלך. בכל שלב כתוב מה קורה, ולוחצים "הבא" כשמוכנים.</p>
     </div>
 
     <div class="demo" id="demoBox">
@@ -401,10 +407,11 @@ footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
         <div class="steps" id="steps" role="tablist"></div>
         <div class="demo-ctrl">
           <span class="clock" id="demoTimer">0:00</span>
-          <button class="btn btn-primary" id="playBtn" style="padding:.55em 1em">▶ הפעל אוטומטית</button>
+          <button class="btn btn-ghost" id="playBtn" style="padding:.55em 1em">▶ הדגמה אוטומטית</button>
         </div>
       </div>
       <div class="progress"><div id="progress"></div></div>
+      <div class="explain"><p id="explainTxt"></p><div class="nav"><button class="btn btn-ghost" id="prevBtn">→ הקודם</button><button class="btn btn-primary" id="nextBtn">הבא ←</button></div></div>
       <div class="stage" id="stage"></div>
       <div class="toasts" id="toasts" aria-live="polite"></div>
     </div>
@@ -431,8 +438,8 @@ footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
       <h2>הטיול הבא שלך<br><span>כבר יכול להיות רגוע.</span></h2>
       <p>נרשמים בדקה. מקבלים הצעות עוד היום.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
-        <a class="btn btn-primary" href="https://empathy-engine-98.lovable.app/install/manager">כניסה למנהל מוסד</a>
-        <a class="btn btn-ghost" href="https://empathy-engine-98.lovable.app/install/company">כניסה לחברת הסעות</a>
+        <a class="btn btn-primary" href="app.html#manager">כניסה למנהל מוסד</a>
+        <a class="btn btn-ghost" href="app.html#company">כניסה לחברת הסעות</a>
       </div>
     </div>
   </div>
@@ -575,11 +582,12 @@ const STEPS=['פתיחת טיול','מכרז','חתימה','רמזור','מפה 
 const REG=[{id:'ug',name:'גליל עליון',sub:'צפת, ראש פינה, מירון',base:2600,km:185,nb:'רמת הגולן'},{id:'golan',name:'רמת הגולן',sub:'קצרין, החרמון, נחלים',base:2900,km:215,nb:'גליל עליון'},{id:'kin',name:'כנרת וסביבתה',sub:'טבריה, החוף, עמק הירדן',base:2300,km:150,nb:'רמת הגולן'},{id:'wg',name:'גליל מערבי',sub:'עכו, נהריה, ראש הנקרה',base:2400,km:165,nb:'גליל עליון'}];
 const LIST=()=>S.mode==='zone'?REG:DEST;
 const dWord=()=>S.mode==='zone'?'לסיור ב'+S.dest.name:'ל'+S.dest.name;
-const S={step:0,auto:false,mode:'dest',zoneExtra:0,dest:DEST[0],kids:280,date:'',dep:'08:00',ret:'17:00',req:['pa','trunk','ac'],notes:'',bids:[],chosen:null,signed:false,drivers:[],elapsed:0};
+const S={ready:{},step:0,auto:false,mode:'dest',zoneExtra:0,dest:DEST[0],kids:280,date:'',dep:'08:00',ret:'17:00',req:['pa','trunk','ac'],notes:'',bids:[],chosen:null,signed:false,drivers:[],elapsed:0};
 const busesN=()=>Math.ceil(S.kids/52);
 const timers=new Set();
-const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn()},ms);timers.add(t);return t};
-const every=(fn,ms)=>{const t=setInterval(fn,ms);timers.add(t);return t};
+const SL=1.9;
+const later=(fn,ms)=>{const t=setTimeout(()=>{timers.delete(t);fn()},ms*SL);timers.add(t);return t};
+const every=(fn,ms)=>{const t=setInterval(fn,ms*SL);timers.add(t);return t};
 const clearAll=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers.clear();cancelAnimationFrame(rafId)};
 let rafId=0;
 const stage=$('#stage');
@@ -587,7 +595,7 @@ const stage=$('#stage');
 function toast(txt,kind='go'){
   const t=el('div',{class:'toast'},`<span class="light ${kind}"></span><span>${txt}</span>`);
   $('#toasts').appendChild(t);
-  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},3200);
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),400)},5200);
 }
 
 function renderSteps(){
@@ -601,8 +609,21 @@ function renderSteps(){
   const act=box.children[S.step];if(act){const br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();if(ar.left<br.left||ar.right>br.right)box.scrollBy({left:ar.left-br.left-20,behavior:'smooth'})}
 }
 let maxReached=0;
+const EXPLAIN=[
+ 'מנהל המוסד ממלא פרטים: <b>לאן נוסעים, כמה משתתפים ומה צריך באוטובוס</b>. המערכת מחשבת לבד כמה אוטובוסים צריך. כשמוכנים, לוחצים "פרסם מכרז".',
+ 'הבקשה נשלחה ל-5 חברות הסעה. <b>ההצעות מגיעות אחת אחרי השנייה</b>, וליד כל אחת רואים מחיר, דירוג ומה כלול. בוחרים הצעה בלחיצה על "בחר".',
+ 'המערכת בונה הסכם מכל מה שסוכם. <b>חותמים באצבע או בעכבר</b> (או לוחצים "חתימה מהירה"), ומיד נפתחת קבוצת וואטסאפ עם כל הנהגים.',
+ 'בוקר הטיול. <b>כל נהג לוחץ "יצאתי" בטלפון.</b> מי שלא יצא עד 07:15 נהיה אדום, והסדרן מקבל התראה. אפשר ללחוץ "יצאתי" בטלפון שבצד, במקום הנהג.',
+ 'יום הטיול. <b>רואים את כל האוטובוסים על המפה</b>, עם שעת הגעה משוערת. אוטובוס שעוצר או מתעכב נהיה צהוב, ומגיעה התראה.',
+ 'סוף היום. <b>כל אוטובוס מקבל חותמת GPS של שעת הסיום.</b> השעות הנוספות מחושבות לבד לפי ההסכם, והחשבון סגור, בלי ויכוחים.'
+];
+function advance(ms){S.ready[S.step]=true;updNav();if(S.auto)later(next,ms+2500)}
+function updNav(){const n=$('#nextBtn'),ok=S.ready[S.step]||S.step<maxReached;n.hidden=S.step===STEPS.length-1;n.disabled=!ok;n.classList.toggle('ready',ok&&!S.auto);$('#prevBtn').hidden=S.step===0}
+$('#nextBtn').onclick=()=>{stopAuto();next()};
+$('#prevBtn').onclick=()=>{stopAuto();go(Math.max(0,S.step-1))};
 function go(i){
   clearAll();S.step=i;maxReached=Math.max(maxReached,i);renderSteps();
+  $('#explainTxt').innerHTML='<b>שלב '+(i+1)+' מתוך 6:</b> '+EXPLAIN[i];updNav();
   $('#progress').style.width=((i)/(STEPS.length-1)*100)+'%';
   [step1,step2,step3,step4,step5,step6][i]();
   if(S.auto)resumeTimer();
@@ -620,7 +641,7 @@ $('#playBtn').onclick=()=>{
   go(S.step);
 };
 
-function reset(){Object.assign(S,{step:0,zoneExtra:0,bids:[],chosen:null,signed:false,drivers:[],rated:0});maxReached=0}
+function reset(){Object.assign(S,{ready:{},step:0,zoneExtra:0,bids:[],chosen:null,signed:false,drivers:[],rated:0});maxReached=0}
 
 /* ---- step 1 ---- */
 function step1(){
@@ -706,7 +727,7 @@ function step2(){
     $('#arrived').textContent=S.bids.filter(b=>b.arrived).length;
   };
   box.onclick=e=>{const p=e.target.closest('[data-pick]');if(!p)return;stopAuto();choose(+p.dataset.pick)};
-  function choose(i){S.chosen=i;draw();toast('נבחרה: '+S.bids[i].n);if(S.bids[i].missing.length)toast('שים לב: לא כולל '+S.bids[i].missing.map(reqName).join(', '),'wait');later(next,S.bids[i].missing.length?2200:900)}
+  function choose(i){S.chosen=i;draw();toast('נבחרה: '+S.bids[i].n);if(S.bids[i].missing.length)toast('שים לב: לא כולל '+S.bids[i].missing.map(reqName).join(', '),'wait');advance(S.bids[i].missing.length?2200:900)}
   draw();
   const pending=order.filter(i=>!S.bids[i].arrived);
   let t=500;
@@ -769,7 +790,7 @@ function fillWA(anim){
   const b=S.bids[S.chosen];const body=$('#waBody');body.innerHTML='';
   const msgs=[['טיבוס','הקבוצה נוצרה אוטומטית עבור הטיול. כל העדכונים יישלחו לכאן.'],['סדרן · '+b.n,'שובצו '+busesN()+' נהגים. כל נהג קיבל קישור עם פרטי הטיול.'],[DRV[0],'מאשר. אהיה בנקודת האיסוף 07:40 בעזרת ה׳.'],['me','תודה רבה, נתראה!']];
   msgs.forEach(([w,t],i)=>{const f=()=>body.appendChild(el('div',{class:'msg'+(w==='me'?' me':'')},(w==='me'?'':`<b>${w}</b>`)+t));anim?later(f,500+i*900):f()});
-  if(S.auto)later(next,anim?5200:1500);
+  advance(anim?5200:1500);
 }
 
 /* ---- step 4 ---- */
@@ -805,7 +826,7 @@ function step4(){
   let m=7*60;
   const press=(i)=>{const d=S.drivers[i];if(d.st==='go')return;d.st='go';d.t=hm(m);draw();
     if(i===lateIdx){$('#goBtn').disabled=true;$('#goBtn').textContent='✓ יצאת';toast(d.name+' יצא. כל הרמזורים ירוקים')}
-    if(S.drivers.every(x=>x.st==='go')){toast('כל הנהגים בדרך','go');later(next,S.auto?2200:2600)}};
+    if(S.drivers.every(x=>x.st==='go')){toast('כל הנהגים בדרך','go');advance(2200)}};
   $('#goBtn').onclick=()=>{stopAuto();press(lateIdx)};
   const order=S.drivers.map((_,i)=>i).filter(i=>i!==lateIdx);
   const at=order.map((_,k)=>7*60+2+Math.round(k*(11/Math.max(1,order.length))));
@@ -837,13 +858,13 @@ function step5(){
     $('#zOk').onclick=()=>{S.zoneExtra=amt;resolved=true;card.innerHTML=`<b>✓ אושר</b><p>היציאה ל${S.dest.nb} אושרה ונרשמה בחשבון. הנהגים קיבלו עדכון בקישור.</p>`;toast('היציאה מהאזור אושרה ונשמרה')};
     $('#zNo').onclick=()=>{resolved=true;card.remove();toast('הבקשה נדחתה. האוטובוסים נשארים באזור','wait')};
     if(S.auto)later(()=>{const o=$('#zOk');o&&o.click()},2200)};
-  const bs=Array.from({length:nB},(_,i)=>({p:-i*.035,v:.07+Math.random()*.012,late:i===1}));
+  const bs=Array.from({length:nB},(_,i)=>({p:-i*.035,v:.034+Math.random()*.006,late:i===1}));
   bs.forEach((b,i)=>fleet.appendChild(el('div',{class:'fleet-item'},`<div class="num" id="fn${i}">${i+1}</div><div><div style="font-weight:700;font-size:.9rem">${S.drivers[i]?.name||DRV[i]}</div><div class="sub" id="fs${i}">יוצא</div><div class="bar"><div id="fb${i}"></div></div></div><div class="eta" id="fe${i}"></div>`)));
   const tripMin=S.dest.km*1.05+15;
   let clock=7*60+40, lt=performance.now(), toldLate=false, toldStop=false, done=false;
   const tick=now=>{
     const dt=Math.min(.1,(now-lt)/1000);lt=now;
-    clock+=dt*tripMin/12;
+    clock+=dt*tripMin/25;
     bs.forEach((b,i)=>{
       let v=b.v;
       if(b.late&&b.p>.25&&b.p<.42)v*=.15;
@@ -860,7 +881,7 @@ function step5(){
     if(!toldStop&&bs[0].p>.5){toldStop=true;toast(S.mode==='zone'?'אוטובוס 1 נכנס לאזור הסיור':'אוטובוס 1 עבר את חצי הדרך')}
     if(!asked&&S.mode==='zone'&&bs[0].p>.72){asked=true;askZone()}
     $('#lclock').textContent='שעה '+hm(clock);
-    if(!done&&resolved&&bs.every(b=>b.p>=1)){done=true;toast('כל האוטובוסים הגיעו ל'+S.dest.name);later(next,2400);return}
+    if(!done&&resolved&&bs.every(b=>b.p>=1)){done=true;toast('כל האוטובוסים הגיעו ל'+S.dest.name);advance(2400);return}
     rafId=requestAnimationFrame(tick);
   };
   rafId=requestAnimationFrame(tick);
@@ -906,8 +927,6 @@ function step6(){
 }
 
 go(0);
-const dio=new IntersectionObserver(es=>{if(es[0].isIntersecting){dio.disconnect();if(!S.auto&&S.step===0)$('#playBtn').click()}},{threshold:.35});
-dio.observe($('#demoBox'));
 })();
 </script>
 
