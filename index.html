@@ -347,112 +347,188 @@ footer{padding-block:32px;color:var(--ink2);font-size:.9rem;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* ===== app (login + dashboards) ===== */
+/* ===== app (map-first, step-by-step) ===== */
 [hidden]{display:none!important}
-#appView{font-size:16px}
-#appView section{padding-block:0}
-#appView .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
-#appView .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-#appView .btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;border:0;border-radius:11px;padding:.7em 1.2em;font-weight:700;font-family:var(--f-display);text-decoration:none;transition:transform .12s,background .15s}
-#appView .btn:active{transform:translateY(1px)}
-#appView .btn-primary{background:var(--accent);color:#fff}
-#appView .btn-primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
-#appView .btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
-#appView .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-#appView .btn-sm{padding:.45em .85em;font-size:.9rem}
-#appView .btn[disabled]{opacity:.45;cursor:not-allowed}
-#appView .pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:.2em .65em;border-radius:99px;white-space:nowrap}
-#appView .pill.go{background:var(--goSoft);color:var(--go)}
-#appView .pill.wait{background:var(--waitSoft);color:var(--wait)}
-#appView .pill.hot{background:var(--accentSoft);color:var(--accent)}
-#appView .pill.stop{background:var(--stopSoft);color:var(--stop)}
-#appView .pill.gray{background:var(--bg2);color:var(--ink2)}
-#appView .light{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}
-#appView .light.go{background:var(--go)}
-#appView .light.wait{background:var(--wait)}
-#appView .light.stop{background:var(--stop)}
-#appView .inp{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:.6em .8em}
-#appView .inp:focus{border-color:var(--accent);outline:none}
-#appView label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
-#appView /* top */
-.atop{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-#appView .atop .wrap{display:flex;align-items:center;gap:14px;height:64px}
-#appView .logo{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:900;font-size:1.4rem;color:var(--ink);text-decoration:none}
-#appView .logo svg{width:34px;height:34px}
-#appView .roles{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-inline-start:auto}
-#appView .roles a{padding:.4em .9em;border-radius:9px;text-decoration:none;color:var(--ink2);font-weight:700;font-size:.9rem;white-space:nowrap}
-#appView .roles a[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:var(--shadow)}
-@media (max-width:560px){#appView .roles a{padding:.4em .55em;font-size:.8rem}#appView .logo span{display:none}}
-#appView .ribbon{background:var(--accentSoft);color:var(--accent);text-align:center;font-size:.85rem;font-weight:600;padding:6px 16px}
-#appView /* login */
-.login{min-height:calc(100vh - 100px);display:grid;place-items:center;padding-block:40px}
-#appView .login-card{width:min(420px,100%);background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px;display:grid;gap:18px}
-#appView .login-card .ic{width:54px;height:54px;border-radius:15px;background:var(--accentSoft);color:var(--accent);display:grid;place-items:center;font-size:1.6rem}
-#appView .login-card h2{font-size:1.6rem}
-#appView .login-card p{color:var(--ink2)}
-#appView .code{display:flex;gap:10px;direction:ltr;justify-content:center}
-#appView .code input{width:54px;height:60px;text-align:center;font-size:1.6rem;font-family:var(--f-mono);font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
-#appView .small{font-size:.82rem;color:var(--ink2)}
-#appView /* dashboard */
-main.dash{padding-block:28px 60px;display:grid;gap:22px}
-#appView .dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-#appView .dash-head h1{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800}
-#appView .dash-head p{color:var(--ink2)}
-#appView .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-@media (max-width:760px){#appView .kpis{grid-template-columns:repeat(2,1fr)}}
-#appView .kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
-#appView .kpi b{display:block;font-family:var(--f-display);font-size:1.7rem;font-weight:800;line-height:1.1}
-#appView .kpi span{font-size:.85rem;color:var(--ink2)}
-#appView .cols{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:start}
-@media (max-width:900px){#appView .cols{grid-template-columns:1fr}}
-#appView .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-width:0}
-#appView .panel-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-#appView .panel-h h3{font-size:1.08rem}
-#appView .panel-b{padding:16px 18px;display:grid;gap:12px}
-#appView .trip{display:grid;gap:10px;text-align:right;width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;transition:border-color .15s}
-#appView .trip:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
-#appView .trip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentSoft)}
-#appView .trip-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-#appView .trip h4{font-size:1rem}
-#appView .trip .meta{font-size:.84rem;color:var(--ink2)}
-#appView .stepper{display:flex;gap:4px}
-#appView .stepper i{flex:1;height:5px;border-radius:9px;background:var(--line)}
-#appView .stepper i.on{background:var(--accent)}
-#appView .stepper-l{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink2)}
-#appView .route{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92rem;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:right}
-#appView .route span{color:var(--ink2)}
-#appView .empty{color:var(--ink2);text-align:center;padding:30px 10px}
-#appView .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
-#appView .row:last-child{border-bottom:0}
-#appView .offer{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:14px;animation:pop .35s both}
-#appView .offer.chosen{border-color:var(--go);box-shadow:0 0 0 3px var(--goSoft)}
-#appView .badge{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:var(--f-display)}
-#appView .offer .price{font-family:var(--f-mono);font-weight:700}
-#appView .chips{display:flex;flex-wrap:wrap;gap:6px}
-#appView .chip{font-size:.76rem;font-weight:600;padding:.15em .55em;border-radius:6px;background:var(--bg2);color:var(--ink2)}
-#appView .chip.ok{background:var(--goSoft);color:var(--go)}
-#appView .chip.no{background:var(--stopSoft);color:var(--stop);text-decoration:line-through}
-#appView .chip.ex{background:var(--waitSoft);color:var(--ink)}
-#appView .form{display:grid;gap:14px;background:var(--bg2);border-radius:16px;padding:16px;animation:pop .3s both}
-#appView .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:480px){#appView .g2{grid-template-columns:1fr}}
-#appView .seg{display:flex;flex-wrap:wrap;gap:6px}
-#appView .seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:.4em .8em;font-weight:600;font-size:.9rem}
-#appView .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#appView .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}
-#appView .tabs button{border:0;background:none;padding:12px 6px;margin-bottom:-1px;border-bottom:2.5px solid transparent;font-weight:700;color:var(--ink2);white-space:nowrap}
-#appView .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
-#appView .drv{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--bg)}
-#appView .avatar{width:38px;height:38px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-weight:800;font-family:var(--f-display)}
-#appView .toasts{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:50;max-width:min(360px,calc(100% - 32px))}
-#appView .toast{background:var(--ink);color:var(--bg);padding:11px 15px;border-radius:12px;font-weight:600;font-size:.9rem;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;animation:pop .3s both}
-#appView /* driver */
-.driver{max-width:430px;margin:0 auto;padding-block:24px 50px;display:grid;gap:14px}
-#appView .dcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:10px}
-#appView .bigbtn{width:190px;height:190px;border-radius:50%;border:0;margin:6px auto;display:block;color:#fff;font-family:var(--f-display);font-weight:900;font-size:1.9rem;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--go) 70%,#fff),var(--go));box-shadow:0 14px 34px -8px color-mix(in srgb,var(--go) 70%,transparent),inset 0 -7px 0 rgba(0,0,0,.15)}
-#appView .bigbtn.end{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent));box-shadow:0 14px 34px -8px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 -7px 0 rgba(0,0,0,.15)}
-#appView .check{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);cursor:pointer;font-weight:600}
-#appView .check input{width:20px;height:20px;accent-color:var(--go)}
-@media (prefers-reduced-motion:reduce){}
+#appView{--g-land:#EEF0E8;--g-water:#CFE2F1;--g-park:#D3E6C8;--g-street:#FFFFFF;--g-edge:#DED8CC;--g-label:#55606F;
+  position:fixed;inset:0;z-index:100;background:var(--g-land);font-family:var(--f-body);color:var(--ink);overflow:hidden;font-size:16px;line-height:1.5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #appView{--g-land:#141D2E;--g-water:#0F2340;--g-park:#18291F;--g-street:#26334B;--g-edge:#1E2A40;--g-label:#9AA6BA}}
+:root[data-theme="dark"] #appView{--g-land:#141D2E;--g-water:#0F2340;--g-park:#18291F;--g-street:#26334B;--g-edge:#1E2A40;--g-label:#9AA6BA}
+#appView *{box-sizing:border-box}
+:where(#appView) :where(button,input,select){font:inherit;color:inherit}
+:where(#appView) :where(button){cursor:pointer}
+.g-map{position:absolute;inset:0}
+.g-map svg{width:100%;height:100%;display:block}
+@media (min-width:900px){.g-map{left:0;right:460px}}
+.g-lbl{font-family:var(--f-display);font-weight:700;font-size:22px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
+.g-city{font-family:var(--f-body);font-weight:600;font-size:17px;fill:var(--g-label)}
+.g-draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:gDraw 1.4s .1s ease forwards}
+@keyframes gDraw{to{stroke-dashoffset:0}}
+.g-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:center;z-index:5;pointer-events:none}
+.g-top > *{pointer-events:auto}
+.g-fab{width:46px;height:46px;border-radius:50%;background:var(--surface);box-shadow:0 4px 16px -4px rgba(0,0,0,.25);display:grid;place-items:center;border:0;text-decoration:none;color:var(--ink);flex:none}
+.g-fab svg{width:22px;height:22px}
+.g-roles{display:flex;background:var(--surface);border-radius:999px;padding:4px;box-shadow:0 4px 16px -4px rgba(0,0,0,.25);gap:2px}
+.g-roles a{padding:.45em .95em;border-radius:999px;font-weight:700;font-size:.88rem;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.g-roles a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.g-demo{margin-inline-start:auto;background:var(--surface);border-radius:999px;padding:.45em .85em;font-size:.75rem;font-weight:700;color:var(--accent);box-shadow:0 4px 16px -4px rgba(0,0,0,.25);white-space:nowrap}
+@media (max-width:560px){.g-demo{display:none}.g-roles a{padding:.45em .7em;font-size:.82rem}}
+.g-sheet{position:absolute;z-index:4;left:0;right:0;bottom:0;max-height:min(82vh,780px);background:var(--surface);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px -12px rgba(0,0,0,.3);display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);animation:gSheet .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes gSheet{from{transform:translateY(40px);opacity:.4}}
+@media (min-width:900px){.g-sheet{left:auto;right:20px;top:84px;bottom:20px;width:420px;max-height:none;border-radius:26px;box-shadow:0 10px 40px -12px rgba(0,0,0,.3)}.g-handle{display:none}}
+.g-handle{width:44px;height:5px;border-radius:9px;background:var(--line);margin:10px auto 2px;flex:none}
+.g-body{overflow-y:auto;padding:10px 20px 22px;flex:1;min-height:0}
+.g-foot{padding:12px 20px 16px;border-top:1px solid var(--line);background:var(--surface);flex:none;display:grid;gap:8px}
+.g-h{font-family:var(--f-display);font-size:1.5rem;font-weight:800;margin:4px 0 2px;line-height:1.2}
+.g-sub{color:var(--ink2);font-size:.92rem}
+.g-back{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.g-back button{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg2);display:grid;place-items:center;flex:none}
+.g-back svg{width:20px;height:20px}
+.g-back .t{font-weight:700;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-btn{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-family:var(--f-display);font-weight:700;font-size:1.05rem;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;transition:transform .12s,opacity .2s}
+.g-btn:active{transform:scale(.985)}
+.g-btn.acc{background:var(--accent);color:#fff}
+.g-btn.soft{background:var(--bg2);color:var(--ink)}
+.g-btn[disabled]{opacity:.35;cursor:not-allowed}
+.g-link{background:none;border:0;color:var(--ink2);font-weight:600;text-decoration:underline;padding:4px;justify-self:center}
+.g-search{display:flex;align-items:center;gap:12px;width:100%;height:60px;border:0;border-radius:18px;background:var(--bg2);padding:0 18px;font-size:1.2rem;font-weight:800;font-family:var(--f-display);text-align:right;margin-top:14px}
+.g-search svg{width:24px;height:24px;flex:none}
+.g-from{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--ink2);margin:10px 4px 0}
+.g-from i{width:10px;height:10px;border-radius:50%;background:var(--ink);flex:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 15%,transparent)}
+.g-from b{color:var(--ink)}
+.g-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none;flex-wrap:nowrap}
+.g-chips::-webkit-scrollbar{display:none}
+.g-chips.wrap{flex-wrap:wrap;overflow:visible}
+.g-chip{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.45em .95em;font-weight:600;font-size:.9rem;white-space:nowrap}
+.g-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.g-sec{font-weight:800;font-family:var(--f-display);font-size:1.02rem;margin:22px 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.g-sec small{font-weight:500;color:var(--ink2);font-size:.8rem;font-family:var(--f-body)}
+.g-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:right}
+.g-row:last-child{border-bottom:0}
+.g-ic{width:44px;height:44px;border-radius:13px;background:var(--bg2);display:grid;place-items:center;flex:none}
+.g-ic svg{width:22px;height:22px}
+.g-row .t{flex:1;min-width:0}
+.g-row b{display:block;font-size:.98rem}
+.g-row small{color:var(--ink2);font-size:.82rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-row .chev{color:var(--ink2);flex:none}
+.g-pill{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;padding:.2em .6em;border-radius:99px;white-space:nowrap;flex:none}
+.g-pill.go{background:var(--goSoft);color:var(--go)}.g-pill.wait{background:var(--waitSoft);color:var(--ink)}.g-pill.hot{background:var(--accentSoft);color:var(--accent)}.g-pill.gray{background:var(--bg2);color:var(--ink2)}.g-pill.stop{background:var(--stopSoft);color:var(--stop)}
+.g-rc{display:grid;grid-template-columns:22px 1fr;gap:0 12px;align-items:center;background:var(--bg2);border-radius:18px;padding:6px 14px;margin-top:10px}
+.g-rc .dot{width:11px;height:11px;border-radius:50%;background:var(--ink);justify-self:center}
+.g-rc .sq{width:11px;height:11px;background:var(--accent);justify-self:center;border-radius:3px}
+.g-rc .ln{width:2px;height:14px;background:var(--line);justify-self:center}
+.g-rc .sep{height:1px;background:var(--line)}
+.g-rc input,.g-rc .v{border:0;background:transparent;font-weight:700;width:100%;padding:11px 0;color:var(--ink);font-size:1rem}
+.g-rc input:focus{outline:none}
+.g-rc small{display:block;color:var(--ink2);font-size:.75rem;font-weight:500;margin-top:-6px;padding-bottom:6px}
+.g-seg{display:flex;background:var(--bg2);border-radius:13px;padding:4px;gap:4px;margin-top:14px}
+.g-seg button{flex:1;border:0;background:none;border-radius:10px;padding:.6em .4em;font-weight:700;color:var(--ink2);font-size:.92rem}
+.g-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -2px rgba(0,0,0,.18)}
+.g-stepper{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:18px;padding:10px 12px}
+.g-stepper button{width:48px;height:48px;border-radius:50%;border:0;background:var(--surface);font-size:1.5rem;font-weight:700;box-shadow:0 2px 8px -2px rgba(0,0,0,.18)}
+.g-stepper .v{text-align:center}
+.g-stepper .v b{display:block;font-family:var(--f-mono);font-size:1.7rem;line-height:1.1}
+.g-stepper .v small{color:var(--ink2);font-size:.82rem}
+.g-buses{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.g-buses i{width:26px;height:15px;border-radius:4px;background:var(--accent);animation:gPop .3s both}
+.g-lab{display:block;font-weight:700;font-size:.88rem;margin:16px 0 6px}
+.g-inp{width:100%;height:50px;border:1.5px solid var(--line);border-radius:13px;background:var(--surface);padding:0 12px;color:var(--ink)}
+select.g-inp{appearance:none;-webkit-appearance:none;text-align:center;font-family:var(--f-mono);font-weight:700}
+.g-inp:focus{border-color:var(--ink);outline:none}
+.g-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-offer{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:right;border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:12px 14px;margin-top:10px;animation:gUp .45s both;transition:border-color .15s,box-shadow .15s}
+.g-offer[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.g-logo{width:46px;height:46px;border-radius:14px;color:#fff;font-weight:800;display:grid;place-items:center;font-family:var(--f-display);font-size:1.15rem}
+.g-offer .n{font-weight:800;font-family:var(--f-display)}
+.g-offer .m{font-size:.8rem;color:var(--ink2)}
+.g-offer .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.g-offer .tags span{font-size:.7rem;font-weight:700;padding:.1em .5em;border-radius:6px;background:var(--goSoft);color:var(--go)}
+.g-offer .tags span.no{background:var(--stopSoft);color:var(--stop)}
+.g-offer .tags span.best{background:var(--accentSoft);color:var(--accent)}
+.g-price{font-family:var(--f-mono);font-weight:700;font-size:1.12rem;text-align:left;white-space:nowrap}
+.g-price small{display:block;font-family:var(--f-body);font-weight:500;font-size:.72rem;color:var(--ink2)}
+.g-skel{height:74px;border-radius:18px;margin-top:10px;background:linear-gradient(90deg,var(--bg2) 25%,color-mix(in srgb,var(--bg2) 50%,var(--surface)) 50%,var(--bg2) 75%);background-size:200% 100%;animation:gSk 1.3s infinite linear}
+@keyframes gSk{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes gUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes gPop{from{transform:scale(.3);opacity:0}}
+.g-searching{display:flex;align-items:center;gap:10px;font-weight:700}
+.g-dots{display:inline-flex;gap:4px}.g-dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:gBl 1.2s infinite}.g-dots i:nth-child(2){animation-delay:.2s}.g-dots i:nth-child(3){animation-delay:.4s}
+@keyframes gBl{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.g-sum{display:grid;gap:0;margin-top:12px}
+.g-sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:.95rem}
+.g-sum div span{color:var(--ink2)}
+.g-sum div b{text-align:left}
+.g-slide{position:relative;height:62px;border-radius:999px;background:var(--bg2);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.g-slide .lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--ink2);padding-inline-end:40px}
+.g-slide .fill{position:absolute;top:0;bottom:0;right:0;background:var(--goSoft);width:62px;border-radius:999px}
+.g-knob{position:absolute;top:6px;right:6px;width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;border:0;cursor:grab;touch-action:none}
+.g-knob svg{width:22px;height:22px}
+.g-done{text-align:center;padding:14px 0 4px}
+.g-check{width:86px;height:86px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;margin:6px auto 14px;animation:gPop .55s cubic-bezier(.3,1.6,.5,1) both}
+.g-check svg{width:44px;height:44px}
+.g-list{display:grid;gap:8px;margin-top:14px;text-align:right}
+.g-list div{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:13px;padding:11px 13px;font-weight:600;font-size:.92rem;animation:gUp .4s both}
+.g-list div i{width:22px;height:22px;border-radius:50%;background:var(--go);color:#fff;display:grid;place-items:center;font-style:normal;font-size:.75rem;flex:none}
+.g-eta{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.g-eta b{font-family:var(--f-mono);font-size:2.1rem;line-height:1}
+.g-prog{display:flex;gap:6px;margin:12px 0 2px}.g-prog i{flex:1;height:5px;border-radius:9px;background:var(--line);transition:background .3s}.g-prog i.on{background:var(--go)}
+.g-progl{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink2)}
+.g-drv{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.g-drv:last-child{border-bottom:0}
+.g-av{width:44px;height:44px;border-radius:50%;background:var(--sky);display:grid;place-items:center;font-weight:800;font-family:var(--f-display);position:relative}
+.g-av i{position:absolute;bottom:-1px;left:-1px;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--surface);background:var(--go)}
+.g-av i.wait{background:var(--wait)}.g-av i.stop{background:var(--stop)}.g-av i.gray{background:var(--line)}
+.g-drv b{display:block;font-size:.95rem}
+.g-drv small{display:block;font-size:.78rem;color:var(--ink2)}
+.g-plate{display:inline-block;background:#F7D33B;color:#111;border:1.5px solid #222;border-radius:5px;padding:0 6px;font-family:var(--f-mono);font-weight:700;font-size:.74rem;letter-spacing:.5px;direction:ltr;line-height:1.5}
+.g-etaS{font-family:var(--f-mono);font-weight:700;font-size:.9rem}
+.g-call{width:42px;height:42px;border-radius:50%;border:0;background:var(--goSoft);color:var(--go);display:grid;place-items:center}
+.g-call svg{width:20px;height:20px}
+.g-stars{display:flex;justify-content:center;gap:6px;direction:ltr;margin:6px 0}
+.g-stars button{background:none;border:0;font-size:2.6rem;color:var(--line);line-height:1;padding:0 2px;transition:transform .15s,color .15s}
+.g-stars button.on{color:#F5B301}
+.g-stars button:hover{transform:scale(1.15)}
+.g-total{font-family:var(--f-mono);font-weight:700;font-size:2.2rem;text-align:center;color:var(--ink);margin:4px 0}
+.g-online{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg2);border-radius:20px;padding:16px 18px;margin-top:10px;transition:background .3s,color .3s}
+.g-online.on{background:var(--ink);color:var(--bg)}
+.g-online b{display:block;font-family:var(--f-display);font-size:1.1rem}
+.g-online small{opacity:.75;font-size:.82rem}
+.g-sw{width:58px;height:34px;border-radius:99px;background:var(--line);position:relative;border:0;flex:none;transition:background .2s}
+.g-sw::after{content:"";position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:right .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.g-sw[aria-checked="true"]{background:var(--go)}
+.g-sw[aria-checked="true"]::after{right:28px}
+.g-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.g-kpi{background:var(--bg2);border-radius:14px;padding:10px 6px;text-align:center}
+.g-kpi b{display:block;font-family:var(--f-mono);font-size:1.3rem;line-height:1.2}
+.g-kpi small{font-size:.74rem;color:var(--ink2)}
+.g-req{display:flex;align-items:center;gap:14px}
+.g-ring{position:relative;width:66px;height:66px;flex:none}
+.g-ring svg{width:66px;height:66px;transform:rotate(-90deg)}
+.g-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:.85rem}
+.g-new{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:.78rem;padding:.2em .7em;border-radius:99px;animation:gBl2 1.2s infinite}
+@keyframes gBl2{50%{opacity:.55}}
+.g-pricebox{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:18px;padding:10px 12px;margin-top:6px}
+.g-pricebox button{width:46px;height:46px;border-radius:50%;border:0;background:var(--surface);font-size:1.4rem;font-weight:700;box-shadow:0 2px 8px -2px rgba(0,0,0,.18)}
+.g-pricebox .v{text-align:center}
+.g-pricebox .v b{display:block;font-family:var(--f-mono);font-size:1.5rem;line-height:1.1}
+.g-pricebox .v small{font-size:.78rem;color:var(--ink2)}
+.g-pick{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:right}
+.g-pick .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;color:#fff;font-size:.85rem}
+.g-pick[aria-pressed="true"] .box{background:var(--go);border-color:var(--go)}
+.g-bigbtn{width:200px;height:200px;border-radius:50%;border:0;margin:10px auto;display:block;color:#fff;font-family:var(--f-display);font-weight:900;font-size:2rem;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--go) 70%,#fff),var(--go));box-shadow:0 14px 34px -8px color-mix(in srgb,var(--go) 70%,transparent),inset 0 -7px 0 rgba(0,0,0,.15)}
+.g-bigbtn.end{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent));box-shadow:0 14px 34px -8px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 -7px 0 rgba(0,0,0,.15)}
+.g-check2{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-weight:600;cursor:pointer}
+.g-check2 input{width:22px;height:22px;accent-color:var(--go)}
+.g-code{display:flex;gap:10px;direction:ltr;justify-content:center;margin-top:8px}
+.g-code input{width:56px;height:62px;text-align:center;font-size:1.7rem;font-family:var(--f-mono);font-weight:700;border:1.5px solid var(--line);border-radius:14px;background:var(--bg2)}
+.g-toasts{position:absolute;top:calc(env(safe-area-inset-top,0px) + 70px);left:50%;transform:translateX(-50%);z-index:6;display:grid;gap:8px;width:min(380px,calc(100% - 24px));pointer-events:none}
+@media (min-width:900px){.g-toasts{left:calc((100% - 460px)/2)}}
+.g-toast{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;font-size:.92rem;box-shadow:0 8px 24px -6px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;animation:gToast .35s cubic-bezier(.2,.8,.2,1) both}
+.g-toast i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--go)}
+.g-toast i.wait{background:var(--wait)}.g-toast i.stop{background:var(--stop)}
+@keyframes gToast{from{opacity:0;transform:translateY(-12px)}}
+@media (max-width:899px){.g-map{bottom:auto;height:44vh;height:44svh}.g-lbl{font-size:42px;stroke-width:10px}.g-city{font-size:30px}.g-sheet{max-height:60vh;max-height:60svh}}
+@media (prefers-reduced-motion:reduce){#appView *{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body style="margin:0">
@@ -557,22 +633,14 @@ main.dash{padding-block:28px 60px;display:grid;gap:22px}
 </div>
 
 <div id="appView" dir="rtl" lang="he" hidden>
-<header class="atop">
-  <div class="wrap">
-    <a class="logo" href="#" aria-label="טיבוס, חזרה לדף הבית">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="22" rx="6" fill="var(--accent)"/><rect x="7" y="13" width="9" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="18" y="13" width="9" height="7" rx="2" fill="#fff" opacity=".85"/><rect x="29" y="13" width="5" height="11" rx="1.5" fill="#fff" opacity=".85"/><circle cx="11" cy="31" r="3.5" fill="var(--ink)"/><circle cx="29" cy="31" r="3.5" fill="var(--ink)"/></svg>
-      <span>טיבוס</span>
-    </a>
-    <nav class="roles" aria-label="בחירת סוג משתמש">
-      <a href="#manager" data-r="manager">מנהל מוסד</a>
-      <a href="#company" data-r="company">חברת הסעות</a>
-      <a href="#driver" data-r="driver">נהג</a>
-    </nav>
+  <div class="g-map"><svg id="gMap" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+  <div class="g-top">
+    <a class="g-fab" href="#" aria-label="חזרה לדף הבית"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></a>
+    <nav class="g-roles" aria-label="סוג משתמש"><a href="#manager" data-r="manager">מנהל מוסד</a><a href="#company" data-r="company">חברת הסעות</a><a href="#driver" data-r="driver">נהג</a></nav>
+    <span class="g-demo">הדגמה · נתונים לדוגמה</span>
   </div>
-</header>
-<div class="ribbon">גרסת הדגמה. כל השמות והנתונים לדוגמה, ושום דבר לא נשלח באמת.</div>
-<div id="appMain"></div>
-<div class="toasts" id="appToasts" aria-live="polite"></div>
+  <div class="g-toasts" id="gToasts" aria-live="polite"></div>
+  <div class="g-sheet" id="gSheet"></div>
 </div>
 <script>
 (()=>{
@@ -1060,250 +1128,376 @@ go(0);
 })();
 </script>
 <script>
-
 (()=>{
 const $=(s,r=document)=>r.querySelector(s);
 const fmt=n=>'₪'+Math.round(n).toLocaleString('he-IL');
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const view=$('#appMain');
-let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
-function toast(t,k='go'){const e=document.createElement('div');e.className='toast';e.innerHTML=`<span class="light ${k}"></span><span>${t}</span>`;$('#appToasts').appendChild(e);setTimeout(()=>e.remove(),5000)}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(Math.floor(m%60));
+const NS='http://www.w3.org/2000/svg';
+const sv=(t,a={})=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const sheet=$('#gSheet'),svg=$('#gMap');
+let T=[],raf=0;
+const later=(f,ms)=>{const t=setTimeout(f,ms);T.push(t);return t};
+const every=(f,ms)=>{const t=setInterval(f,ms);T.push(t);return t};
+const stopAll=()=>{T.forEach(t=>{clearTimeout(t);clearInterval(t)});T=[];cancelAnimationFrame(raf)};
+function toast(t,k='go'){$('#gToasts').innerHTML='';const e=document.createElement('div');e.className='g-toast';e.innerHTML=`<i class="${k}"></i><span>${t}</span>`;$('#gToasts').appendChild(e);setTimeout(()=>e.remove(),4200)}
+const I={
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+  bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r=".6" fill="currentColor"/><circle cx="16" cy="14.5" r=".6" fill="currentColor"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-7 7-12a7 7 0 1 0-14 0c0 5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  zone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l5-3 6 3 5-3v13l-5 3-6-3-5 3z"/></svg>'
+};
 
-const COS=[{n:'הסעות הגליל',c:'#2F6FD6',r:4.8},{n:'דרך צלחה',c:'#8B5CF6',r:4.2},{n:'נתיבי ההר',c:'#0F9D8A',r:4.9},{n:'קווי השרון',c:'#D97706',r:4.6},{n:'אוטובוסי המרכז',c:'#BE3455',r:4.1}];
-const REQ=['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','תא מטען פנוי','מיזוג תקין','חגורות בכל מושב','כמה נקודות איסוף','נהג צמוד לכל היום'];
-const routeBox=(from,dep,to,ret,zone)=>`<div class="route"><span>יציאה מ:</span><b>${esc(from)} · <span class="mono" style="color:inherit">${dep}</span></b><span>${zone?'אזור הסיור:':'יעד:'}</span><b>${esc(to)}</b><span>חזרה:</span><b><span class="mono" style="color:inherit">${ret}</span> · לאותה נקודה</b></div>`;
-const STAGES=['מכרז','נחתם','יום הטיול','הסתיים'];
+/* ================= map ================= */
+const O={x:330,y:790},DP={x:690,y:250};
+const ROUTE='M330 790 C 360 650, 520 670, 540 525 S 640 330, 690 250';
+const L={};
+function baseMap(){
+  svg.innerHTML='';
+  const b=sv('g');svg.appendChild(b);
+  b.appendChild(sv('rect',{x:0,y:0,width:1000,height:1000,fill:'var(--g-land)'}));
+  b.appendChild(sv('path',{d:'M0 0 H170 Q130 260 185 470 T120 1000 H0 Z',fill:'var(--g-water)'}));
+  b.appendChild(sv('path',{d:'M790 330 q60 -40 110 10 q30 60 -20 110 q-70 30 -100 -40 q-10 -50 10 -80Z',fill:'var(--g-water)'}));
+  [['M560 610 h120 v90 h-120z'],['M240 420 h90 v70 h-90z'],['M720 690 h150 v120 h-150z'],['M400 120 h110 v80 h-110z']].forEach(([d])=>b.appendChild(sv('path',{d,fill:'var(--g-park)',rx:12})));
+  const g=sv('g',{transform:'rotate(-9 500 500)'});b.appendChild(g);
+  for(let x=-200;x<=1200;x+=58)g.appendChild(sv('line',{x1:x,y1:-200,x2:x,y2:1200,stroke:'var(--g-street)','stroke-width':5}));
+  for(let y=-200;y<=1200;y+=58)g.appendChild(sv('line',{x1:-200,y1:y,x2:1200,y2:y,stroke:'var(--g-street)','stroke-width':5}));
+  ['M150 980 C 260 800, 300 600, 420 470 S 700 200, 980 120','M0 640 C 300 600, 600 690, 1000 560','M620 1000 C 600 800, 700 600, 820 0'].forEach(d=>{
+    b.appendChild(sv('path',{d,fill:'none',stroke:'var(--g-edge)','stroke-width':22,'stroke-linecap':'round'}));
+    b.appendChild(sv('path',{d,fill:'none',stroke:'var(--g-street)','stroke-width':16,'stroke-linecap':'round'}));
+  });
+  [['תל אביב',230,330],['פתח תקווה',430,850],['מודיעין',820,880],['נתניה',280,120]].forEach(([t,x,y])=>{const e=sv('text',{x,y,class:'g-city','text-anchor':'middle'});e.textContent=t;b.appendChild(e)});
+  ['zone','route','pins','fx','bus'].forEach(k=>{L[k]=sv('g');svg.appendChild(L[k])});
+}
+function pinLabel(x,y,txt,dy){const t=sv('text',{x,y:y+dy,class:'g-lbl','text-anchor':'middle'});t.textContent=txt;return t}
+const mapX={
+  clear(){Object.values(L).forEach(g=>g.innerHTML='')},
+  show({route=false,zone=false,from='',to='',radar=false,origin=true}={}){
+    this.clear();
+    if(zone){L.zone.appendChild(sv('path',{d:'M520 120 Q700 40 850 160 Q930 300 820 400 Q700 470 560 380 Q450 280 520 120Z',fill:'var(--go)','fill-opacity':.13,stroke:'var(--go)','stroke-width':4,'stroke-dasharray':'14 10'}))}
+    if(route){
+      L.route.appendChild(sv('path',{d:ROUTE,fill:'none',stroke:'var(--surface)','stroke-width':18,'stroke-linecap':'round'}));
+      L.route.appendChild(sv('path',{d:ROUTE,fill:'none',stroke:'var(--ink)','stroke-width':8,'stroke-linecap':'round',class:'g-draw'}));
+    }
+    if(origin){
+      const p=L.pins;
+      if(radar){[0,1,2].forEach(i=>{const c=sv('circle',{cx:O.x,cy:O.y,r:20,fill:'var(--accent)','fill-opacity':.25});c.innerHTML=`<animate attributeName="r" from="20" to="170" dur="2.4s" begin="${i*.8}s" repeatCount="indefinite"/><animate attributeName="fill-opacity" from=".35" to="0" dur="2.4s" begin="${i*.8}s" repeatCount="indefinite"/>`;L.fx.appendChild(c)})}
+      else{const c=sv('circle',{cx:O.x,cy:O.y,r:22,fill:'var(--ink)','fill-opacity':.15});c.innerHTML='<animate attributeName="r" values="18;34;18" dur="2.2s" repeatCount="indefinite"/>';p.appendChild(c)}
+      p.appendChild(sv('circle',{cx:O.x,cy:O.y,r:15,fill:'var(--ink)',stroke:'var(--surface)','stroke-width':6}));
+      if(from)p.appendChild(pinLabel(O.x,O.y,from,48));
+    }
+    if(route||zone){
+      L.pins.appendChild(sv('rect',{x:DP.x-15,y:DP.y-15,width:30,height:30,rx:6,fill:'var(--accent)',stroke:'var(--surface)','stroke-width':6}));
+      if(to)L.pins.appendChild(pinLabel(DP.x,DP.y,to,-30));
+    }
+  },
+  buses(n){
+    L.bus.innerHTML='';const path=sv('path',{d:ROUTE});const len=(svg.appendChild(path),path.getTotalLength());const arr=[];
+    for(let i=0;i<n;i++){const g=sv('g');const body=sv('rect',{x:-24,y:-16,width:48,height:32,rx:9,fill:'var(--accent)',stroke:'var(--surface)','stroke-width':4});const t=sv('text',{y:7,'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#fff','font-family':'JetBrains Mono,monospace'});t.textContent=i+1;g.append(body,t);L.bus.appendChild(g);arr.push({g,body})}
+    path.remove();
+    const p2=sv('path',{d:ROUTE,fill:'none'});L.bus.appendChild(p2);
+    return{set(i,p,st){const pt=p2.getPointAtLength(Math.max(0,Math.min(1,p))*len);arr[i].g.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);arr[i].body.setAttribute('fill',st==='late'?'var(--wait)':st==='done'?'var(--go)':'var(--accent)')}};
+  }
+};
 
-/* ---------------- state (per visit) ---------------- */
-const M={logged:false,sel:0,trips:[
-  {id:1,name:'טיול שנתי · ירושלים',to:'ירושלים',from:'בני ברק, רחוב רבי עקיבא 100',dep:'08:00',ret:'17:00',type:'נסיעה ליעד',date:'היום',buses:7,stage:2,req:['מערכת הגברה ומיקרופון','תא מטען פנוי'],company:'נתיבי ההר',price:16420,
-   fleet:[['יוסף כהן','go','בדרך · 18 דק׳'],['משה לוי','wait','עצר לתדלוק · 27 דק׳'],['דוד מזרחי','go','בדרך · 21 דק׳'],['אברהם פרץ','go','בדרך · 19 דק׳'],['יעקב ביטון','go','הגיע ליעד'],['שמעון אזולאי','go','בדרך · 24 דק׳'],['אליהו דהן','go','בדרך · 22 דק׳']]},
-  {id:2,name:'סיור באזור · גליל עליון',to:'גליל עליון',from:'בני ברק, רחוב רבי עקיבא 100',dep:'07:00',ret:'19:00',type:'סיור באזור',date:'כ״ח בטבת',buses:6,stage:0,req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','נהג צמוד לכל היום'],
-   offers:[{co:2,price:15900,ot:160,zx:430,miss:[]},{co:0,price:15120,ot:180,zx:400,miss:[]},{co:3,price:15540,ot:190,zx:410,miss:['העלאת אוכל ושתייה']},{co:1,price:14380,ot:230,zx:380,miss:['מערכת הגברה ומיקרופון']}]},
-  {id:3,name:'יום כיף · חוף הכנרת',to:'חוף הכנרת',from:'בני ברק, רחוב רבי עקיבא 100',dep:'08:00',ret:'17:00',type:'נסיעה ליעד',date:'לפני שבועיים',buses:5,stage:3,req:['מיזוג תקין'],company:'הסעות הגליל',price:11800,ot:180,
-   ends:[['יוסף כהן','17:00',0],['משה לוי','17:06',0],['דוד מזרחי','17:38',.5],['אברהם פרץ','17:00',0],['יעקב ביטון','17:14',.25]]}
-]};
-const C={logged:false,tab:'tenders',open:null,tenders:[
-  {id:1,inst:'תלמוד תורה אור החיים',what:'סיור באזור · גליל עליון',from:'בני ברק, רחוב רבי עקיבא 100',dep:'07:00',ret:'19:00',date:'כ״ח בטבת',buses:6,closes:'נסגר בעוד 5 שעות',req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','נהג צמוד לכל היום'],st:'open'},
-  {id:2,inst:'ישיבה קטנה נחלת שלמה',what:'נסיעה ליעד · ירושלים',from:'אלעד, רחוב רבי יהודה הנשיא 5',dep:'08:00',ret:'16:30',date:'ג׳ בשבט',buses:4,closes:'נסגר מחר',req:['תא מטען פנוי'],st:'open'},
-  {id:3,inst:'מוסדות בית יעקב',what:'נסיעה ליעד · צפת',from:'מודיעין עילית, שדרות קרית ספר 20',dep:'07:00',ret:'19:00',date:'י׳ בשבט',buses:9,closes:'נסגר בעוד 3 ימים',req:['מיזוג תקין','חגורות בכל מושב','כמה נקודות איסוף'],st:'open'}],
-  drivers:[['יוסף כהן','050-1112233','go','יצא · 07:02'],['משה לוי','052-4445566','go','יצא · 07:05'],['דוד מזרחי','054-7778899','stop','לא יצא · התראה נשלחה'],['אברהם פרץ','053-2223344','go','יצא · 07:09'],['נחום גרין','050-9998877','gray','פנוי היום']]};
+/* ================= data ================= */
+const DEST=[{n:'ירושלים',s:'העיר העתיקה · כשעה ורבע',base:1450},{n:'צפת',s:'העיר העתיקה · כשעתיים וחצי',base:2300},{n:'טבריה',s:'קברי צדיקים, הטיילת · כשעתיים',base:2100},{n:'מירון',s:'הר מירון · כשעתיים וחצי',base:2350},{n:'חוף הכנרת',s:'חופים מוסדרים · כשעתיים',base:2000},{n:'מצפה רמון',s:'המכתש · כשעתיים ושלושה רבעים',base:2900}];
+const REG=[{n:'גליל עליון',s:'צפת, ראש פינה, מירון',base:2600,nb:'רמת הגולן'},{n:'רמת הגולן',s:'קצרין, החרמון, נחלים',base:2900,nb:'גליל עליון'},{n:'כנרת וסביבתה',s:'טבריה, החוף, עמק הירדן',base:2300,nb:'רמת הגולן'},{n:'גליל מערבי',s:'עכו, נהריה, ראש הנקרה',base:2400,nb:'גליל עליון'}];
+const REQ=['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','תא מטען פנוי','מיזוג תקין','חגורות בכל מושב','שקעי טעינה','כמה נקודות איסוף','נהג צמוד לכל היום','מעלון לכיסא גלגלים'];
+const COS=[
+  {n:'נתיבי ההר',c:'#0F9D8A',r:4.9,trips:341,f:1.02,ot:160,zx:430,no:[]},
+  {n:'הסעות הגליל',c:'#2F6FD6',r:4.8,trips:212,f:.96,ot:180,zx:400,no:['מעלון לכיסא גלגלים']},
+  {n:'קווי השרון',c:'#D97706',r:4.6,trips:154,f:.99,ot:190,zx:410,no:['העלאת אוכל ושתייה']},
+  {n:'דרך צלחה',c:'#8B5CF6',r:4.2,trips:88,f:.91,ot:230,zx:380,no:['מערכת הגברה ומיקרופון','שקעי טעינה']},
+  {n:'אוטובוסי המרכז',c:'#BE3455',r:4.1,trips:63,f:1.09,ot:250,zx:450,no:['חגורות בכל מושב']}
+];
+const DRV=[['יוסף כהן','12-345-67'],['משה לוי','45-218-90'],['דוד מזרחי','78-901-23'],['אברהם פרץ','31-562-48'],['יעקב ביטון','66-704-15'],['שמעון אזולאי','29-835-71'],['אליהו דהן','54-117-36']];
+const FROM='בני ברק, רחוב רבי עקיבא 100';
+const TIMES=v=>{let o='';for(let m=5*60;m<=23*60;m+=30){const t=hm(m);o+=`<option${t===v?' selected':''}>${t}</option>`}return o};
+const city=s=>String(s).split(',')[0];
+
+const M={logged:false,screen:'home',trips:[
+  {name:'טיול שנתי',to:'ירושלים',from:FROM,zone:false,date:'היום',dep:'08:00',ret:'17:00',buses:5,stage:2,co:COS[0],price:7400,req:['מערכת הגברה ומיקרופון']},
+  {name:'סיור באזור',to:'גליל עליון',from:FROM,zone:true,date:'כ״ח בטבת',dep:'07:00',ret:'19:00',buses:6,stage:1,co:COS[1],price:14980,req:['העלאת אוכל ושתייה','נהג צמוד לכל היום']},
+  {name:'יום כיף',to:'חוף הכנרת',from:FROM,zone:false,date:'לפני שבועיים',dep:'08:00',ret:'17:00',buses:4,stage:3,co:COS[1],price:7680,req:['מיזוג תקין'],rated:5}
+],d:null,offers:[],sel:null,cur:null};
+const newDraft=()=>({from:FROM,to:null,zone:false,date:'',dep:'08:00',ret:'17:00',kids:300,req:new Set(['מערכת הגברה ומיקרופון','מיזוג תקין']),notes:''});
+const C={logged:false,online:false,stage:'home',bid:null,won:[]};
 const D={stage:0,checks:{}};
 
-/* ---------------- login ---------------- */
-function login(role,onDone){
-  const t={manager:['🏫','כניסה למנהל מוסד','פותחים טיולים, משווים הצעות ורואים את האוטובוסים בזמן אמת.'],company:['🚌','כניסה לחברת הסעות','מקבלים מכרזים, מגישים הצעות ומנהלים את הנהגים.']}[role];
-  view.innerHTML=`<div class="wrap login"><form class="login-card" id="lf">
-    <div class="ic" aria-hidden="true">${t[0]}</div>
-    <div><h2>${t[1]}</h2><p>${t[2]}</p></div>
-    <div><label for="ph">מספר טלפון</label><input class="inp mono" id="ph" inputmode="tel" value="050-1234567" dir="ltr" style="text-align:right"></div>
-    <div id="codeBox" hidden><label>קוד שנשלח אליך ב-SMS</label><div class="code">${[0,1,2,3].map(i=>`<input id="c${i}" maxlength="1" inputmode="numeric" aria-label="ספרה ${i+1}">`).join('')}</div><p class="small" style="text-align:center;margin-top:8px">בהדגמה הקוד ממולא לבד</p></div>
-    <button class="btn btn-primary" id="lb">שלח קוד</button>
-    <p class="small">אין סיסמה ואין מה להוריד. נכנסים עם קוד חד פעמי לטלפון.</p>
-  </form></div>`;
-  let step=0;
-  $('#lf').onsubmit=e=>{e.preventDefault();
-    if(step===0){step=1;$('#codeBox').hidden=false;$('#lb').textContent='כניסה';$('#lb').disabled=true;
-      '4821'.split('').forEach((d,i)=>later(()=>{$('#c'+i).value=d;if(i===3)$('#lb').disabled=false},500+i*250));}
-    else onDone();
-  };
+/* ================= sheet helpers ================= */
+function render(body,foot='',opts={}){
+  sheet.innerHTML=`<div class="g-handle"></div><div class="g-body">${body}</div>${foot?`<div class="g-foot">${foot}</div>`:''}`;
+  sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
+  sheet.querySelector('.g-body').scrollTop=0;
+}
+const backBar=(t,act='home')=>`<div class="g-back"><button data-act="${act}" aria-label="חזרה">${I.back}</button><span class="t">${t}</span></div>`;
+const routeCard=(d)=>`<div class="g-rc"><span class="dot"></span><div class="v">${esc(d.from)}</div><span class="ln"></span><span class="sep"></span><span class="sq"></span><div class="v">${esc(d.to||'')}${d.zone?' <span class="g-pill go">סיור באזור</span>':''}</div></div>`;
+const stars=r=>'★'.repeat(Math.round(r));
+
+function login(role,done){
+  mapX.show({from:city(FROM)});
+  const t=role==='manager'?['כניסה למנהל מוסד','פותחים טיול, משווים הצעות ורואים את האוטובוסים בזמן אמת.']:['כניסה לחברת הסעות','מקבלים מכרזים, מגישים הצעות ומנהלים את הנהגים.'];
+  render(`<div class="g-h">${t[0]}</div><p class="g-sub">${t[1]}</p>
+    <label class="g-lab" for="gPh">מספר טלפון</label><input class="g-inp" id="gPh" inputmode="tel" value="050-1234567" dir="ltr" style="text-align:right;font-family:var(--f-mono);font-weight:700">
+    <div id="gCode" hidden><label class="g-lab">הקוד שקיבלת ב-SMS</label><div class="g-code">${[0,1,2,3].map(i=>`<input id="gC${i}" maxlength="1" inputmode="numeric" aria-label="ספרה ${i+1}">`).join('')}</div><p class="g-sub" style="text-align:center;margin-top:8px;font-size:.8rem">בהדגמה הקוד ממולא לבד</p></div>`,
+    `<button class="g-btn" id="gLb">שלח לי קוד</button><p class="g-sub" style="text-align:center;font-size:.8rem">בלי סיסמה ובלי להוריד שום דבר</p>`);
+  let s=0;$('#gLb').onclick=()=>{if(s===0){s=1;$('#gCode').hidden=false;$('#gLb').disabled=true;$('#gLb').textContent='כניסה';'4821'.split('').forEach((d,i)=>later(()=>{$('#gC'+i).value=d;if(i===3)$('#gLb').disabled=false},450+i*230))}else done()};
 }
 
-/* ---------------- manager ---------------- */
-function manager(){
-  if(!M.logged)return login('manager',()=>{M.logged=true;toast('נכנסת בהצלחה');manager()});
-  const T=M.trips;
-  view.innerHTML=`<main class="wrap dash">
-    <div class="dash-head"><div><p>מנהל מוסד</p><h1>שלום, תלמוד תורה אור החיים</h1></div><button class="btn btn-primary" id="newBtn">+ פתח טיול חדש</button></div>
-    <div class="kpis">
-      <div class="kpi"><b class="mono">${T.length+11}</b><span>טיולים השנה</span></div>
-      <div class="kpi"><b class="mono">11%</b><span>חיסכון ממוצע במכרז</span></div>
-      <div class="kpi"><b class="mono">98%</b><span>הגעה בזמן</span></div>
-      <div class="kpi"><b class="mono">0</b><span>ויכוחים על חשבונות</span></div>
-    </div>
-    <div id="newForm"></div>
-    <div class="cols">
-      <section class="panel"><div class="panel-h"><h3>הטיולים שלי</h3><span class="small">לחץ על טיול לפרטים</span></div><div class="panel-b" id="tripList"></div></section>
-      <section class="panel" id="detail"></section>
-    </div>
-  </main>`;
-  const list=$('#tripList');
-  T.forEach((t,i)=>{
-    const pill=t.stage===0?`<span class="pill wait">${(t.offers||[]).length}/5 הצעות</span>`:t.stage===1?'<span class="pill go">נחתם</span>':t.stage===2?'<span class="pill hot">● בדרך עכשיו</span>':'<span class="pill gray">הסתיים</span>';
-    const b=document.createElement('button');b.className='trip';b.setAttribute('aria-pressed',i===M.sel);
-    b.innerHTML=`<div class="trip-top"><div><h4>${esc(t.name)}</h4><div class="meta">${t.date} · ${t.buses} אוטובוסים · מ${esc(t.from.split(',')[0])} ${t.type==='סיור באזור'?'לסיור ב':'ל'}${esc(t.to)}</div></div>${pill}</div>
-      <div class="stepper">${STAGES.map((_,k)=>`<i class="${k<=t.stage?'on':''}"></i>`).join('')}</div><div class="stepper-l">${STAGES.map(s=>`<span>${s}</span>`).join('')}</div>`;
-    b.onclick=()=>{M.sel=i;manager();if(innerWidth<900)$('#detail').scrollIntoView({behavior:'smooth'})};
-    list.appendChild(b);
-  });
-  detail(T[M.sel]);
-  $('#newBtn').onclick=()=>newTrip();
-}
-function detail(t){
-  const d=$('#detail');
-  const head=`<div class="panel-h"><h3>${esc(t.name)}</h3><span class="small">${t.date} · ${t.buses} אוטובוסים</span></div><div class="panel-b" style="padding-bottom:0">${routeBox(t.from,t.dep,t.to,t.ret,t.type==='סיור באזור')}</div>`;
-  const reqs=t.req.length?`<div><div class="small" style="margin-bottom:6px">דרישות מהאוטובוס</div><div class="chips">${t.req.map(r=>`<span class="chip">${r}</span>`).join('')}</div></div>`:'';
-  if(t.stage===0){
-    const offers=t.offers||[];const min=offers.length?Math.min(...offers.map(o=>o.price)):0;
-    d.innerHTML=head+`<div class="panel-b">${reqs}
-      <p><b>${offers.length} מתוך 5 חברות הגישו הצעה.</b> בחר את ההצעה שמתאימה לך.</p>
-      ${offers.length?'':'<div class="empty">ממתינים להצעות. הן יופיעו כאן ברגע שיגיעו.</div>'}
-      <div style="display:grid;gap:10px" id="offers">${offers.map((o,k)=>{const c=COS[o.co];return`<div class="offer"><div class="badge" style="background:${c.c}">${c.n[0]}</div>
-        <div style="min-width:0"><b>${c.n}</b> <span class="small">★${c.r}</span>${o.price===min?' <span class="pill go">הזולה</span>':''}
-        <div class="small">שעה נוספת ${fmt(o.ot)}${t.type==='סיור באזור'?` · יציאה לאזור שכן ${fmt(o.zx)} לאוטובוס`:''}</div>
-        <div class="chips" style="margin-top:6px">${t.req.map(r=>o.miss.includes(r)?`<span class="chip no">${r}</span>`:`<span class="chip ok">✓ ${r}</span>`).join('')}</div></div>
-        <div style="text-align:left"><div class="price">${fmt(o.price)}</div><button class="btn btn-primary btn-sm" data-k="${k}" style="margin-top:6px">בחר</button></div></div>`}).join('')}</div></div>`;
-    d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const o=offers[+b.dataset.k];t.stage=1;t.company=COS[o.co].n;t.price=o.price;toast('ההצעה של '+t.company+' נבחרה. ההסכם נשלח לחתימה');manager()});
-  } else if(t.stage===1){
-    d.innerHTML=head+`<div class="panel-b">${reqs}
-      <div class="row"><span>חברה</span><b>${t.company}</b></div><div class="row"><span>מחיר כולל</span><b class="mono">${fmt(t.price)}</b></div>
-      <div class="row"><span>הסכם</span><span class="pill ${t.signed?'go':'wait'}">${t.signed?'✓ נחתם':'ממתין לחתימה שלך'}</span></div>
-      <div class="row"><span>קבוצת וואטסאפ</span><span class="pill ${t.signed?'go':'gray'}">${t.signed?'נפתחה':'תיפתח אחרי החתימה'}</span></div>
-      ${t.signed?'<p class="small">ביום הטיול תראה כאן את כל האוטובוסים בזמן אמת.</p>':'<button class="btn btn-primary" id="signBtn">חתום על ההסכם</button>'}</div>`;
-    const sb=$('#signBtn');if(sb)sb.onclick=()=>{t.signed=true;toast('ההסכם נחתם. נפתחה קבוצת וואטסאפ עם הנהגים');manager()};
-  } else if(t.stage===2){
-    d.innerHTML=head+`<div class="panel-b">
-      <div class="row"><span>חברה</span><b>${t.company}</b></div>
-      <p><b>מצב האוטובוסים עכשיו</b></p>
-      ${t.fleet.map((f,i)=>`<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="light ${f[1]}"></span><b class="mono">${i+1}</b> ${f[0]}</span><span class="small">${f[2]}</span></div>`).join('')}
-      <a class="btn btn-ghost" href="#demo">צפה בהדגמה של המפה החיה</a></div>`;
-  } else {
-    const ot=t.ends.reduce((a,e)=>a+e[2],0)*t.ot;
-    d.innerHTML=head+`<div class="panel-b">
-      <p><b>שעות סיום לפי GPS</b></p>
-      ${t.ends.map((e,i)=>`<div class="row"><span><b class="mono">${i+1}</b> ${e[0]}</span><span><span class="mono">${e[1]}</span> <span class="pill go">GPS</span> ${e[2]?`<span class="small">+${e[2]} שע׳</span>`:''}</span></div>`).join('')}
-      <div class="row"><span>מחיר לפי הסכם</span><b class="mono">${fmt(t.price)}</b></div>
-      <div class="row"><span>שעות נוספות</span><b class="mono">${fmt(ot)}</b></div>
-      <div class="row"><b>סה״כ</b><b class="mono" style="font-size:1.3rem;color:var(--accent)">${fmt(t.price+ot)}</b></div></div>`;
-  }
-}
-function newTrip(){
-  const f=$('#newForm');let type='dest',place='ירושלים',req=new Set(['מערכת הגברה ומיקרופון']);
-  const draw=()=>{
-    const places=type==='dest'?['ירושלים','צפת','טבריה','מצפה רמון']:['גליל עליון','רמת הגולן','כנרת וסביבתה','גליל מערבי'];
-    if(!places.includes(place))place=places[0];
-    f.innerHTML=`<form class="form" id="nf"><h3>טיול חדש</h3>
-      <div><label>סוג הטיול</label><div class="seg" id="sType"><button type="button" data-v="dest" aria-pressed="${type==='dest'}">נסיעה ליעד</button><button type="button" data-v="zone" aria-pressed="${type==='zone'}">סיור באזור (מחיר קבוע ליום)</button></div></div>
-      <div><label>${type==='dest'?'לאן נוסעים?':'באיזה אזור?'}</label><div class="seg" id="sPlace">${places.map(p=>`<button type="button" data-v="${p}" aria-pressed="${p===place}">${p}</button>`).join('')}</div></div>
-      <div><label for="nFrom">מאיפה יוצאים? (כתובת האיסוף)</label><input class="inp" id="nFrom" value="בני ברק, רחוב רבי עקיבא 100"></div>
-      <div class="g2"><div><label for="nDep">שעת יציאה</label><input class="inp mono" id="nDep" type="time" value="08:00"></div><div><label for="nRet">שעת חזרה</label><input class="inp mono" id="nRet" type="time" value="17:00"></div></div>
-      <div class="g2"><div><label for="nKids">מספר משתתפים</label><input class="inp mono" id="nKids" type="number" min="10" value="300"></div><div><label for="nDate">תאריך</label><input class="inp" id="nDate" value="ט״ו בשבט"></div></div>
-      <div><label>מה צריך באוטובוס?</label><div class="seg" id="sReq">${REQ.map(r=>`<button type="button" data-v="${r}" aria-pressed="${req.has(r)}">${r}</button>`).join('')}</div></div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary">פרסם מכרז ל-5 חברות</button><button type="button" class="btn btn-ghost" id="nCancel">ביטול</button></div></form>`;
-    $('#sType').onclick=e=>{const b=e.target.closest('button');if(b){type=b.dataset.v;draw()}};
-    $('#sPlace').onclick=e=>{const b=e.target.closest('button');if(b){place=b.dataset.v;draw()}};
-    $('#sReq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;req.has(v)?req.delete(v):req.add(v);b.setAttribute('aria-pressed',req.has(v))};
-    $('#nCancel').onclick=()=>f.innerHTML='';
-    $('#nf').onsubmit=e=>{e.preventDefault();
-      const kids=Math.max(10,+$('#nKids').value||300),buses=Math.ceil(kids/52),base={'ירושלים':1450,'צפת':2300,'טבריה':2100,'מצפה רמון':2900}[place]||2600;
-      const t={id:Date.now(),name:(type==='dest'?'טיול · ':'סיור באזור · ')+place,to:place,from:$('#nFrom').value.trim()||'לא צוין',dep:$('#nDep').value||'08:00',ret:$('#nRet').value||'17:00',type:type==='dest'?'נסיעה ליעד':'סיור באזור',date:$('#nDate').value||'בקרוב',buses,stage:0,req:[...req],offers:[]};
-      M.trips.unshift(t);M.sel=0;toast('המכרז נשלח ל-5 חברות');manager();
-      [2,0,3,1,4].forEach((co,k)=>later(()=>{const miss=t.req.filter((_,j)=>(co+j)%4===3);t.offers.push({co,price:Math.round(buses*base*[.96,.91,1.02,.99,1.09][co]/10)*10,ot:[180,230,160,190,250][co],zx:[400,380,430,410,450][co],miss});toast('הצעה חדשה מ'+COS[co].n,'wait');if(location.hash==='#manager'&&!$('#nf'))manager()},2500+k*2600));
+/* ================= manager ================= */
+function mgo(screen){stopAll();M.screen=screen;MS[screen]()}
+const MS={
+  home(){
+    if(!M.logged)return login('manager',()=>{M.logged=true;toast('נכנסת בהצלחה');mgo('home')});
+    mapX.show({from:city(FROM)});
+    const st=t=>t.stage===0?'<span class="g-pill wait">ממתין להצעות</span>':t.stage===1?'<span class="g-pill go">נחתם</span>':t.stage===2?'<span class="g-pill hot">● בדרך עכשיו</span>':'<span class="g-pill gray">הסתיים</span>';
+    render(`<p class="g-sub">שלום, תלמוד תורה אור החיים</p>
+      <button class="g-search" data-act="where">${I.search}<span>לאן נוסעים?</span></button>
+      <div class="g-from"><i></i><span>יציאה מ: <b>${esc(FROM)}</b></span></div>
+      <div class="g-sec">יעדים אחרונים</div>
+      <div class="g-chips">${['ירושלים','צפת','טבריה','מירון'].map(p=>`<button class="g-chip" data-quick="${p}">${p}</button>`).join('')}<button class="g-chip" data-act="zone">סיור באזור</button></div>
+      <div class="g-sec">הטיולים שלי <small>לחיצה לפרטים</small></div>
+      <div>${M.trips.map((t,i)=>`<button class="g-row" data-trip="${i}"><span class="g-ic">${t.zone?I.zone:I.bus}</span><span class="t"><b>${esc(t.name)} · ${esc(t.to)}</b><small>${t.date} · ${t.buses} אוטובוסים · ${t.co?esc(t.co.n):'מכרז פתוח'}</small></span>${st(t)}<span class="chev">${I.chev}</span></button>`).join('')}</div>`);
+    sheet.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{M.d=newDraft();M.d.to=b.dataset.quick;mgo('details')});
+    sheet.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{M.cur=M.trips[+b.dataset.trip];const s=M.cur.stage;mgo(s===2?'live':s===3?'receipt':s===1?'booked':'home')});
+  },
+  where(){
+    if(!M.d)M.d=newDraft();const d=M.d;mapX.show({from:city(d.from)});
+    const draw=()=>{
+      const list=(d.zone?REG:DEST);
+      render(backBar('טיול חדש')+`<div class="g-h">${d.zone?'באיזה אזור מסיירים?':'לאן נוסעים?'}</div>
+        <div class="g-seg"><button data-z="0" aria-pressed="${!d.zone}">נסיעה ליעד</button><button data-z="1" aria-pressed="${d.zone}">סיור באזור</button></div>
+        <div class="g-rc"><span class="dot"></span><input id="gFrom" value="${esc(d.from)}" aria-label="נקודת יציאה"><span class="ln"></span><span class="sep"></span><span class="sq"></span><input id="gTo" placeholder="${d.zone?'חפש אזור':'חפש יעד'}" aria-label="יעד" value="${esc(d.to||'')}"></div>
+        ${d.zone?'<p class="g-sub" style="margin-top:10px">בסיור באזור נוסעים לכל מקום באזור, בלי לפרט תחנות. המחיר קבוע ליום.</p>':''}
+        <div id="gSug" style="margin-top:6px"></div>`);
+      const sug=()=>{const q=$('#gTo').value.trim();const f=list.filter(p=>!q||p.n.includes(q)||p.s.includes(q));
+        $('#gSug').innerHTML=f.map(p=>`<button class="g-row" data-p="${esc(p.n)}"><span class="g-ic">${d.zone?I.zone:I.pin}</span><span class="t"><b>${p.n}</b><small>${p.s}</small></span></button>`).join('')||(q?`<button class="g-row" data-p="${esc(q)}"><span class="g-ic">${I.pin}</span><span class="t"><b>${esc(q)}</b><small>יעד אחר</small></span></button>`:'');
+        $('#gSug').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{d.to=b.dataset.p;d.from=$('#gFrom').value.trim()||FROM;mgo('details')})};
+      sug();$('#gTo').oninput=sug;$('#gFrom').oninput=e=>{d.from=e.target.value};
+      sheet.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{d.zone=b.dataset.z==='1';d.to=null;draw()});
+      setTimeout(()=>{try{$('#gTo').focus({preventScroll:true})}catch(e){}},350);
+    };draw();
+  },
+  details(){
+    const d=M.d;if(!d.date){const x=new Date();x.setDate(x.getDate()+14);d.date=x.toISOString().slice(0,10)}
+    mapX.show({route:!d.zone,zone:d.zone,from:city(d.from),to:d.to});
+    const buses=()=>Math.ceil(d.kids/52);
+    render(backBar(`${esc(city(d.from))} ← ${esc(d.to)}`,'where')+`<div class="g-h">פרטי הטיול</div>
+      ${routeCard(d)}
+      <label class="g-lab" for="gDate">תאריך</label><input class="g-inp" type="date" id="gDate" value="${d.date}">
+      <div class="g-g2"><div><label class="g-lab" for="gDep">שעת יציאה</label><select class="g-inp" id="gDep">${TIMES(d.dep)}</select></div><div><label class="g-lab" for="gRet">שעת חזרה</label><select class="g-inp" id="gRet">${TIMES(d.ret)}</select></div></div>
+      <label class="g-lab">כמה משתתפים?</label>
+      <div class="g-stepper"><button data-k="10" aria-label="עוד 10">+</button><div class="v"><b id="gKids">${d.kids}</b><small id="gBusN">${buses()} אוטובוסים</small></div><button data-k="-10" aria-label="פחות 10">−</button></div>
+      <div class="g-buses" id="gBusViz"></div>
+      <label class="g-lab">מה צריך באוטובוס?</label>
+      <div class="g-chips wrap">${REQ.map(r=>`<button class="g-chip" data-r="${r}" aria-pressed="${d.req.has(r)}">${r}</button>`).join('')}</div>
+      <label class="g-lab" for="gNotes">עוד משהו?</label><input class="g-inp" id="gNotes" placeholder="למשל: עצירה לתפילת מנחה בדרך חזרה" value="${esc(d.notes)}">`,
+      `<button class="g-btn acc" id="gGo">קבל הצעות מ-5 חברות</button>`);
+    const viz=()=>{$('#gKids').textContent=d.kids;$('#gBusN').textContent=buses()+' אוטובוסים';$('#gBusViz').innerHTML='<i></i>'.repeat(buses())};viz();
+    sheet.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{d.kids=Math.max(10,Math.min(1500,d.kids+ +b.dataset.k));viz()});
+    sheet.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;d.req.has(r)?d.req.delete(r):d.req.add(r);b.setAttribute('aria-pressed',d.req.has(r))});
+    $('#gDate').onchange=e=>d.date=e.target.value;$('#gDep').onchange=e=>d.dep=e.target.value;$('#gRet').onchange=e=>d.ret=e.target.value;$('#gNotes').oninput=e=>d.notes=e.target.value;
+    $('#gGo').onclick=()=>{d.buses=buses();mgo('search')};
+  },
+  search(){
+    const d=M.d,buses=d.buses,place=(d.zone?REG:DEST).find(p=>p.n===d.to)||{base:2200,nb:'אזור שכן'};
+    mapX.show({route:!d.zone,zone:d.zone,from:city(d.from),to:d.to,radar:true});
+    M.offers=COS.map(c=>{const miss=[...d.req].filter(r=>c.no.includes(r));const price=Math.round(buses*place.base*c.f/10)*10;return{c,price,miss,score:c.r*100-miss.length*90-c.ot/8}});
+    const min=Math.min(...M.offers.map(o=>o.price)),best=M.offers.reduce((a,b)=>b.score>a.score?b:a);
+    M.offers.forEach(o=>{o.cheap=o.price===min;o.best=o===best});
+    M.sel=null;let shown=0;
+    const order=[1,0,2,3,4];
+    const draw=()=>{
+      const arr=order.slice(0,shown).map(i=>M.offers[i]);
+      render(backBar(`${esc(city(d.from))} ← ${esc(d.to)} · ${buses} אוטובוסים`,'details')+
+        (shown<5?`<div class="g-searching"><span>מקבלים הצעות מחברות ההסעה</span><span class="g-dots"><i></i><i></i><i></i></span></div><p class="g-sub">${shown} מתוך 5 הגישו הצעה</p>`:`<div class="g-h">בחר הצעה</div><p class="g-sub">5 חברות הגישו הצעה. סימנו לך את המשתלמת.</p>`)+
+        arr.map(o=>{const i=M.offers.indexOf(o);return`<button class="g-offer" data-o="${i}" aria-pressed="${M.sel===i}"><span class="g-logo" style="background:${o.c.c}">${o.c.n[0]}</span>
+          <span style="min-width:0"><span class="n">${o.c.n}</span><span class="m"> · <span style="color:#F5B301">★</span> ${o.c.r} · ${o.c.trips} טיולים</span>
+          <span class="tags">${o.best?'<span class="best">מומלצת</span>':''}${o.cheap?'<span>הזולה</span>':''}${o.miss.length?o.miss.map(m=>`<span class="no">בלי ${m}</span>`).join(''):(d.req.size?'<span>כולל את כל הדרישות</span>':'')}</span></span>
+          <span class="g-price">${fmt(o.price)}<small>שעה נוספת ${fmt(o.c.ot)}</small></span></button>`}).join('')+
+        '<div class="g-skel"></div>'.repeat(5-shown),
+        `<button class="g-btn acc" id="gPick" ${M.sel===null?'disabled':''}>${M.sel===null?'בחר הצעה':`בחר ב${M.offers[M.sel].c.n} · ${fmt(M.offers[M.sel].price)}`}</button>`);
+      sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{M.sel=+b.dataset.o;const y=sheet.querySelector('.g-body').scrollTop;draw();sheet.querySelector('.g-body').scrollTop=y});
+      $('#gPick').onclick=()=>{if(M.sel!==null)mgo('confirm')};
     };
-  };
-  draw();f.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-/* ---------------- company ---------------- */
-function company(){
-  if(!C.logged)return login('company',()=>{C.logged=true;toast('נכנסת בהצלחה');company()});
-  view.innerHTML=`<main class="wrap dash">
-    <div class="dash-head"><div><p>חברת הסעות</p><h1>שלום, הסעות הגליל</h1></div><span class="pill go">★ 4.8 · 212 טיולים</span></div>
-    <div class="kpis">
-      <div class="kpi"><b class="mono">${C.tenders.filter(t=>t.st==='open').length}</b><span>מכרזים פתוחים באזור</span></div>
-      <div class="kpi"><b class="mono">${C.tenders.filter(t=>t.st==='sent').length}</b><span>הצעות שהגשת</span></div>
-      <div class="kpi"><b class="mono">2</b><span>טיולים היום</span></div>
-      <div class="kpi"><b class="mono">${C.drivers.length}</b><span>נהגים במערכת</span></div>
-    </div>
-    <section class="panel">
-      <div class="tabs" role="tablist">
-        <button role="tab" data-t="tenders" aria-selected="${C.tab==='tenders'}">מכרזים פתוחים</button>
-        <button role="tab" data-t="today" aria-selected="${C.tab==='today'}">היום · רמזור נהגים</button>
-        <button role="tab" data-t="drivers" aria-selected="${C.tab==='drivers'}">הנהגים שלי</button>
-      </div>
-      <div class="panel-b" id="cBody"></div>
-    </section></main>`;
-  view.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{C.tab=b.dataset.t;company()});
-  const body=$('#cBody');
-  if(C.tab==='tenders'){
-    C.tenders.forEach(t=>{
-      const el=document.createElement('div');el.className='trip';el.style.cursor='default';
-      const st=t.st==='open'?`<span class="pill hot">${t.closes}</span>`:t.st==='sent'?'<span class="pill wait">הצעה הוגשה · ממתין להחלטה</span>':'<span class="pill go">✓ זכית במכרז</span>';
-      el.innerHTML=`<div class="trip-top"><div><h4>${t.what}</h4><div class="meta">${t.inst} · ${t.date} · ${t.buses} אוטובוסים</div></div>${st}</div>
-        ${routeBox(t.from,t.dep,t.what.split(' · ')[1],t.ret,t.what.startsWith('סיור'))}
-        <div class="chips">${t.req.map(r=>`<span class="chip">${r}</span>`).join('')}</div>
-        ${t.st==='open'&&C.open!==t.id?`<div><button class="btn btn-primary btn-sm" data-open="${t.id}">הגש הצעה</button></div>`:''}
-        ${t.st==='sent'?`<div class="small">הגשת ${fmt(t.bid)} לאוטובוס · שעה נוספת ${fmt(t.ot)}</div>`:''}
-        ${t.st==='won'?`<div class="small">ההסכם מחכה לחתימה שלך. אחרי החתימה תשבץ נהגים.</div>`:''}`;
-      if(C.open===t.id&&t.st==='open'){
-        const zone=t.what.startsWith('סיור');
-        el.insertAdjacentHTML('beforeend',`<form class="form" id="bf">
-          <div class="g2"><div><label for="bPrice">מחיר לאוטובוס ${zone?'(ליום באזור)':''}</label><input class="inp mono" id="bPrice" type="number" value="${zone?2450:1500}"></div>
-          <div><label for="bOt">שעה נוספת לאוטובוס</label><input class="inp mono" id="bOt" type="number" value="180"></div></div>
-          ${zone?'<div><label for="bZx">יציאה לאזור שכן, לאוטובוס</label><input class="inp mono" id="bZx" type="number" value="400"></div>':''}
-          <div><label>מה כלול בהצעה?</label>${t.req.map((r,i)=>`<label class="check" style="font-weight:600"><input type="checkbox" id="rq${i}" checked> ${r}</label>`).join('')}</div>
-          <div class="small" id="bTot"></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary">שלח הצעה</button><button type="button" class="btn btn-ghost" id="bCancel">ביטול</button></div></form>`);
-      }
-      body.appendChild(el);
-    });
-    body.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{C.open=+b.dataset.open;company()});
-    const bf=$('#bf');
-    if(bf){const t=C.tenders.find(x=>x.id===C.open);
-      const tot=()=>$('#bTot').textContent='סה״כ למוסד: '+fmt((+$('#bPrice').value||0)*t.buses);tot();$('#bPrice').oninput=tot;
-      $('#bCancel').onclick=()=>{C.open=null;company()};
-      bf.onsubmit=e=>{e.preventDefault();t.st='sent';t.bid=+$('#bPrice').value;t.ot=+$('#bOt').value;C.open=null;toast('ההצעה נשלחה ל'+t.inst);company();
-        if(t.id===1)later(()=>{t.st='won';toast('זכית במכרז של '+t.inst+'!');if(location.hash==='#company')company()},6000)};
-    }
-  } else if(C.tab==='today'){
-    body.innerHTML=`<p><b>טיול שנתי · ישיבה קטנה נחלת שלמה → ירושלים</b> <span class="small">· יציאה 07:40 · כל נהג צריך ללחוץ "יצאתי" עד 07:15</span></p>
-      ${C.drivers.slice(0,4).map((d,i)=>`<div class="row"><span style="display:flex;gap:10px;align-items:center"><span class="light ${d[2]==='gray'?'':d[2]}"></span><b>${d[0]}</b></span><span style="display:flex;gap:8px;align-items:center"><span class="pill ${d[2]}">${d[3]}</span>${d[2]==='stop'?`<button class="btn btn-ghost btn-sm" data-call="${i}">התקשר</button>`:''}</span></div>`).join('')}
-      <p class="small">מנהל המוסד רואה את אותו רמזור בדיוק.</p>`;
-    body.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{const d=C.drivers[+b.dataset.call];toast('מספר הנהג: '+d[1],'wait');later(()=>{d[2]='go';d[3]='יצא · 07:21';toast(d[0]+' יצא. כל הרמזורים ירוקים');if(location.hash==='#company')company()},2500)});
-  } else {
-    body.innerHTML=`<p>כל נהג מקבל <b>קישור אישי קבוע</b>. הוא פותח אותו בדפדפן בטלפון, בלי להוריד כלום, ורואה שם את הטיולים שלו.</p>
-      ${C.drivers.map((d,i)=>`<div class="drv"><div class="avatar">${d[0][0]}</div><div><b>${d[0]}</b><div class="small mono">${d[1]}</div></div><button class="btn btn-ghost btn-sm" data-copy="${i}">העתק קישור</button></div>`).join('')}
-      <a class="btn btn-primary" href="#driver">ראה איך הנהג רואה את זה</a>`;
-    body.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{const url=location.href.split('#')[0]+'#driver';
-      const ok=()=>toast('הקישור הועתק. אפשר לשלוח אותו לנהג');
-      if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,()=>toast('הקישור: '+url,'wait'));else toast('הקישור: '+url,'wait')});
+    draw();
+    order.forEach((_,k)=>later(()=>{shown=k+1;if(shown===5){M.sel=M.offers.indexOf(best);mapX.show({route:!d.zone,zone:d.zone,from:city(d.from),to:d.to})}const y=sheet.querySelector('.g-body').scrollTop;draw();sheet.querySelector('.g-body').scrollTop=y;toast('הצעה חדשה מ'+M.offers[order[k]].c.n,'wait')},1400+k*1500));
+  },
+  confirm(){
+    const d=M.d,o=M.offers[M.sel],place=(d.zone?REG:DEST).find(p=>p.n===d.to)||{nb:'אזור שכן'};
+    mapX.show({route:!d.zone,zone:d.zone,from:city(d.from),to:d.to});
+    render(backBar('אישור והסכם','search')+`<div class="g-h">כמעט סיימנו</div><p class="g-sub">זה ההסכם שייחתם מול ${o.c.n}.</p>
+      ${routeCard(d)}
+      <div class="g-sum">
+        <div><span>תאריך</span><b>${d.date.split('-').reverse().join('.')}</b></div>
+        <div><span>יציאה · חזרה</span><b class="mono">${d.dep} · ${d.ret}</b></div>
+        <div><span>אוטובוסים</span><b>${d.buses} × 50 מקומות</b></div>
+        <div><span>חברה</span><b>${o.c.n} · ★ ${o.c.r}</b></div>
+        <div><span>שעה נוספת לאוטובוס</span><b class="mono">${fmt(o.c.ot)}</b></div>
+        ${d.zone?`<div><span>יציאה ל${place.nb} (באישור)</span><b class="mono">${fmt(o.c.zx)} לאוטובוס</b></div>`:''}
+        <div><span>שעת סיום נקבעת לפי</span><b>חותמת GPS</b></div>
+        ${d.req.size?`<div><span>דרישות</span><b style="font-size:.85rem">${[...d.req].map(r=>o.miss.includes(r)?`<s>${r}</s>`:r).join(' · ')}</b></div>`:''}
+        <div style="border:0"><span>סה״כ</span><b class="mono" style="font-size:1.3rem">${fmt(o.price)}</b></div>
+      </div>`,
+      `<div class="g-slide" id="gSlide"><div class="fill" id="gFill"></div><div class="lbl">החלק כדי לחתום</div><button class="g-knob" id="gKnob" aria-label="חתום על ההסכם">${I.arrow}</button></div><button class="g-link" id="gTap">או לחץ כאן לחתימה</button>`);
+    const sl=$('#gSlide'),kn=$('#gKnob'),fill=$('#gFill');let sx=null,max=0;
+    const done=()=>{kn.style.right=(max+6)+'px';fill.style.width='100%';later(sign,250)};
+    kn.onpointerdown=e=>{sx=e.clientX;max=sl.clientWidth-62;kn.setPointerCapture(e.pointerId)};
+    kn.onpointermove=e=>{if(sx===null)return;const dx=Math.max(0,Math.min(max,sx-e.clientX));kn.style.right=(dx+6)+'px';fill.style.width=(dx+62)+'px'};
+    kn.onpointerup=e=>{if(sx===null)return;const dx=sx-e.clientX;sx=null;if(dx>max*.8)done();else{kn.style.transition='right .25s';fill.style.transition='width .25s';kn.style.right='6px';fill.style.width='62px';setTimeout(()=>{kn.style.transition='';fill.style.transition=''},260)}};
+    kn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();max=sl.clientWidth-62;done()}};
+    $('#gTap').onclick=()=>{max=sl.clientWidth-62;done()};
+    function sign(){const t={name:d.zone?'סיור באזור':'טיול',to:d.to,from:d.from,zone:d.zone,date:d.date.split('-').reverse().join('.'),dep:d.dep,ret:d.ret,buses:d.buses,stage:1,co:o.c,price:o.price,req:[...d.req]};M.trips.unshift(t);M.cur=t;M.d=null;mgo('booked')}
+  },
+  booked(){
+    const t=M.cur;mapX.show({route:!t.zone,zone:t.zone,from:city(t.from),to:t.to});
+    render(`<div class="g-done"><div class="g-check">${I.check}</div><div class="g-h">ההזמנה אושרה</div><p class="g-sub">${esc(t.name)} · ${esc(t.to)} · ${t.date}</p></div>
+      <div class="g-list">
+        <div style="animation-delay:.2s"><i>✓</i>ההסכם נחתם ונשלח לשני הצדדים</div>
+        <div style="animation-delay:.6s"><i>✓</i>${t.co.n} משבצת ${t.buses} נהגים</div>
+        <div style="animation-delay:1s"><i>✓</i>נפתחה קבוצת וואטסאפ עם כל הנהגים</div>
+        <div style="animation-delay:1.4s"><i>✓</i>שעה לפני היציאה תקבל רמזור נהגים</div>
+      </div>`,
+      `<button class="g-btn acc" data-act="live">ראה איך ייראה יום הטיול</button><button class="g-btn soft" data-act="home">חזרה לדף הראשי</button>`);
+  },
+  live(){
+    const t=M.cur;const n=Math.min(t.buses,6);
+    mapX.show({route:true,from:city(t.from),to:t.to});const B=mapX.buses(n);
+    const bs=Array.from({length:n},(_,i)=>({p:.05-i*.03,v:.04+Math.random()*.005,late:i===1}));
+    const tripMin=95;let clock=7*60+40,last=performance.now(),told=false,fin=false;
+    render(`<div class="g-eta"><div><p class="g-sub">הגעה משוערת ל${esc(t.to)}</p><b id="gEta">--:--</b></div><span class="g-pill hot" id="gClock">07:40</span></div>
+      <div class="g-prog" id="gProg"><i></i><i></i><i></i></div><div class="g-progl"><span>כולם יצאו</span><span>בדרך</span><span>הגיעו</span></div>
+      <div class="g-sec">הנהגים <small>${t.co.n}</small></div>
+      <div id="gDrv">${bs.map((b,i)=>`<div class="g-drv"><span class="g-av">${DRV[i][0][0]}<i id="gDot${i}"></i></span><span><b>${DRV[i][0]}</b><small><span class="g-plate">${DRV[i][1]}</span> · <span id="gSt${i}">יוצא</span></small></span><span class="g-etaS" id="gE${i}"></span><button class="g-call" data-call="${i}" aria-label="התקשר ל${DRV[i][0]}">${I.phone}</button></div>`).join('')}</div>`,
+      `<button class="g-btn soft" id="gEnd" disabled>האוטובוסים עוד בדרך…</button>`);
+    sheet.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>toast('הטלפון של '+DRV[+b.dataset.call][0]+': 050-'+(4000000+ +b.dataset.call*111111),'wait'));
+    $('#gEnd').onclick=()=>mgo('receipt');
+    const tick=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt*tripMin/34;
+      let maxRem=0;
+      bs.forEach((b,i)=>{const slow=b.late&&b.p>.3&&b.p<.46;b.p=Math.min(1,b.p+(slow?b.v*.3:b.v)*dt);const done=b.p>=1;
+        B.set(i,Math.max(0,b.p),done?'done':slow?'late':'');const rem=Math.max(0,(1-b.p)*tripMin);maxRem=Math.max(maxRem,rem);
+        $('#gDot'+i).className=done?'':slow?'wait':'';$('#gSt'+i).textContent=done?'הגיע':b.p<=0?'יוצא מהמוסד':slow?'עצר לתדלוק':'בדרך';$('#gE'+i).textContent=done?'✓':hm(clock+rem);
+        if(slow&&!told){told=true;toast('אוטובוס 2 עצר לתדלוק · עיכוב של כ-8 דקות','wait')}});
+      $('#gEta').textContent=hm(clock+maxRem);$('#gClock').textContent='עכשיו '+hm(clock);
+      const arrived=bs.filter(b=>b.p>=1).length;const pr=$('#gProg').children;pr[0].className=bs.every(b=>b.p>0)?'on':'';pr[1].className=bs.some(b=>b.p>.15)?'on':'';pr[2].className=arrived===n?'on':'';
+      if(arrived===n&&!fin){fin=true;toast('כל האוטובוסים הגיעו ל'+t.to);const e=$('#gEnd');e.disabled=false;e.className='g-btn acc';e.textContent='קפוץ לסוף היום ←';return}
+      raf=requestAnimationFrame(tick)};
+    raf=requestAnimationFrame(tick);
+  },
+  receipt(){
+    const t=M.cur;t.stage=3;mapX.show({route:!t.zone,zone:t.zone,from:city(t.from),to:t.to});
+    const n=Math.min(t.buses,6),[rh,rm]=t.ret.split(':').map(Number),ag=rh*60+rm,ex=[0,7,38,0,16,0];
+    const rows=Array.from({length:n},(_,i)=>({n:DRV[i][0],end:ag+ex[i],ot:ex[i]>10?Math.ceil(ex[i]/15)*.25:0}));
+    const ot=rows.reduce((a,r)=>a+r.ot,0)*t.co.ot,total=t.price+ot;
+    render(`<div class="g-done" style="padding-bottom:0"><p class="g-sub">${esc(t.name)} · ${esc(t.to)}</p><div class="g-h">הטיול הסתיים</div><div class="g-total" id="gTot">${fmt(total)}</div><p class="g-sub">החשבון נסגר לבד, לפי ההסכם ושעות ה-GPS</p></div>
+      <div class="g-sum">${rows.map((r,i)=>`<div><span>${i+1}. ${r.n}</span><b><span class="mono">${hm(r.end)}</span> <span class="g-pill go">GPS</span>${r.ot?` <small>+${r.ot} שע׳</small>`:''}</b></div>`).join('')}
+        <div><span>מחיר לפי הסכם</span><b class="mono">${fmt(t.price)}</b></div><div style="border:0"><span>שעות נוספות</span><b class="mono">${fmt(ot)}</b></div></div>
+      <div class="g-sec" style="justify-content:center">איך היה עם ${t.co.n}?</div>
+      <div class="g-stars" id="gStars">${[1,2,3,4,5].map(k=>`<button data-s="${k}" aria-label="${k} כוכבים" class="${(t.rated||0)>=k?'on':''}">★</button>`).join('')}</div>`,
+      `<button class="g-btn" data-act="home">${t.rated?'חזרה לדף הראשי':'שלח וחזור לדף הראשי'}</button>`);
+    sheet.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{t.rated=+b.dataset.s;sheet.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s<=t.rated))});
   }
-}
+};
+MS.zone=()=>{M.d=newDraft();M.d.zone=true;mgo('where')};
+MS.where0=MS.where;MS.where=function(){if(!M.d)M.d=newDraft();MS.where0()};
 
-/* ---------------- driver ---------------- */
+/* ================= company ================= */
+const TENDER={inst:'תלמוד תורה אור החיים',from:'בני ברק, רחוב רבי עקיבא 100',to:'צפת',date:'י׳ בשבט',dep:'07:00',ret:'19:00',buses:7,req:['העלאת אוכל ושתייה','מערכת הגברה ומיקרופון','מיזוג תקין'],per:2250};
+function cgo(stage){stopAll();C.stage=stage;CS[stage]()}
+const CS={
+  home(){
+    if(!C.logged)return login('company',()=>{C.logged=true;toast('נכנסת בהצלחה');cgo('home')});
+    mapX.show({from:'הסעות הגליל'});
+    render(`<p class="g-sub">שלום, הסעות הגליל · <span style="color:#F5B301">★</span> 4.8</p>
+      <div class="g-online ${C.online?'on':''}" id="gOn"><div><b>${C.online?'מקבל מכרזים עכשיו':'לא מקבל מכרזים'}</b><small>${C.online?'מכרז חדש יקפוץ כאן ברגע שיגיע':'הדלק כדי לקבל בקשות ממוסדות באזור'}</small></div><button class="g-sw" id="gSw" role="switch" aria-checked="${C.online}" aria-label="קבלת מכרזים"></button></div>
+      <div class="g-kpis"><div class="g-kpi"><b>${2+C.won.length}</b><small>טיולים השבוע</small></div><div class="g-kpi"><b>14</b><small>נהגים</small></div><div class="g-kpi"><b>96%</b><small>בזמן</small></div></div>
+      <div class="g-sec">היום · רמזור נהגים</div>
+      <div>${[['יוסף כהן','go','יצא · 07:02'],['משה לוי','go','יצא · 07:05'],['דוד מזרחי','stop','לא יצא · התראה נשלחה'],['אברהם פרץ','go','יצא · 07:09']].map(([n,s,t],i)=>`<div class="g-drv"><span class="g-av">${n[0]}<i class="${s}"></i></span><span><b>${n}</b><small><span class="g-plate">${DRV[i][1]}</span> · ${t}</small></span><span></span><button class="g-call" data-call="${i}" aria-label="התקשר ל${n}">${I.phone}</button></div>`).join('')}</div>
+      ${C.won.length?`<div class="g-sec">טיולים שזכית בהם</div>${C.won.map(w=>`<div class="g-row"><span class="g-ic">${I.bus}</span><span class="t"><b>${w.to} · ${w.date}</b><small>${w.inst} · ${w.buses} אוטובוסים</small></span><span class="g-pill go">נהגים שובצו</span></div>`).join('')}`:''}`);
+    $('#gSw').onclick=()=>{C.online=!C.online;if(C.online)toast('אתה מקבל מכרזים');cgo('home')};
+    sheet.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>toast('הטלפון של '+DRV[+b.dataset.call][0]+': 050-'+(4000000+ +b.dataset.call*111111),'wait'));
+    if(C.online)later(()=>cgo('incoming'),2200);
+  },
+  incoming(){
+    const t=TENDER;mapX.show({route:true,from:city(t.from),to:t.to});
+    let per=t.per,ot=180,left=300;
+    render(`<div class="g-req"><div class="g-ring"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="29" fill="none" stroke="var(--line)" stroke-width="6"/><circle id="gRing" cx="33" cy="33" r="29" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="182.2" stroke-dashoffset="0"/></svg><b id="gLeft">5:00</b></div>
+      <div><span class="g-new">מכרז חדש</span><div class="g-h" style="margin-top:6px">${t.to} · ${t.buses} אוטובוסים</div><p class="g-sub">${t.inst} · ${t.date}</p></div></div>
+      ${routeCard(t)}
+      <div class="g-sum"><div><span>יציאה · חזרה</span><b class="mono">${t.dep} · ${t.ret}</b></div><div style="border:0"><span>דרישות</span><b style="font-size:.85rem">${t.req.join(' · ')}</b></div></div>
+      <label class="g-lab">המחיר שלך לאוטובוס</label>
+      <div class="g-pricebox"><button data-p="50" aria-label="הוסף 50">+</button><div class="v"><b id="gPer">${fmt(per)}</b><small id="gTotal">סה״כ ${fmt(per*t.buses)}</small></div><button data-p="-50" aria-label="הורד 50">−</button></div>
+      <label class="g-lab">שעה נוספת לאוטובוס</label>
+      <div class="g-pricebox"><button data-o="10" aria-label="הוסף 10">+</button><div class="v"><b id="gOt">${fmt(ot)}</b><small>נכנס להסכם</small></div><button data-o="-10" aria-label="הורד 10">−</button></div>`,
+      `<button class="g-btn acc" id="gSend">שלח הצעה</button><button class="g-btn soft" id="gSkip">דלג על המכרז</button>`);
+    const upd=()=>{$('#gPer').textContent=fmt(per);$('#gTotal').textContent='סה״כ '+fmt(per*t.buses);$('#gOt').textContent=fmt(ot)};
+    sheet.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{per=Math.max(500,per+ +b.dataset.p);upd()});
+    sheet.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ot=Math.max(0,ot+ +b.dataset.o);upd()});
+    every(()=>{left=Math.max(0,left-1);$('#gLeft').textContent=Math.floor(left/60)+':'+pad(left%60);$('#gRing').setAttribute('stroke-dashoffset',(182.2*(1-left/300)).toFixed(1))},1000);
+    $('#gSkip').onclick=()=>{C.online=false;toast('דילגת על המכרז','wait');cgo('home')};
+    $('#gSend').onclick=()=>{C.bid={per,ot};cgo('wait')};
+  },
+  wait(){
+    const t=TENDER;mapX.show({route:true,from:city(t.from),to:t.to,radar:true});
+    render(`<div class="g-done"><div class="g-searching" style="justify-content:center"><span>ההצעה נשלחה</span><span class="g-dots"><i></i><i></i><i></i></span></div><p class="g-sub">ממתינים להחלטה של ${t.inst}</p></div>
+      ${routeCard(t)}<div class="g-sum"><div><span>ההצעה שלך</span><b class="mono">${fmt(C.bid.per)} × ${t.buses}</b></div><div style="border:0"><span>שעה נוספת</span><b class="mono">${fmt(C.bid.ot)}</b></div></div>`);
+    later(()=>cgo('won'),4500);
+  },
+  won(){
+    const t=TENDER;mapX.show({route:true,from:city(t.from),to:t.to});const sel=new Set([0,1,2,3,4,5,6]);
+    render(`<div class="g-done" style="padding-bottom:0"><div class="g-check">${I.check}</div><div class="g-h">זכית במכרז!</div><p class="g-sub">${t.to} · ${t.date} · ${fmt(C.bid.per*t.buses)}</p></div>
+      <div class="g-sec">שבץ ${t.buses} נהגים <small id="gCnt">${sel.size}/${t.buses}</small></div>
+      <div>${DRV.map((d,i)=>`<button class="g-pick" data-d="${i}" aria-pressed="true"><span class="box">✓</span><span class="g-av" style="width:38px;height:38px">${d[0][0]}</span><span style="flex:1"><b>${d[0]}</b><br><span class="g-plate">${d[1]}</span></span></button>`).join('')}</div>`,
+      `<button class="g-btn acc" id="gAssign">שלח לנהגים קישור אישי</button>`);
+    sheet.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;sel.has(i)?sel.delete(i):sel.add(i);b.setAttribute('aria-pressed',sel.has(i));$('#gCnt').textContent=sel.size+'/'+t.buses});
+    $('#gAssign').onclick=()=>{C.won.push(t);C.online=false;toast('כל נהג קיבל קישור אישי לטיול');cgo('home')};
+  }
+};
+
+/* ================= driver ================= */
 function driver(){
+  stopAll();
   const req=['מערכת הגברה ומיקרופון','תא מטען פנוי','מיזוג תקין'];
-  const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  view.innerHTML=`<main class="wrap"><div class="driver">
-    <div class="dcard"><div class="small">שלום, דוד מזרחי · הסעות הגליל</div><h2>טיול שנתי · ירושלים</h2>
-      <div class="row"><span>איסוף</span><b>07:40 · בני ברק, רחוב רבי עקיבא 100</b></div>
-      <div class="row"><span>יעד</span><b>ירושלים</b></div>
-      <div class="row"><span>אוטובוס</span><b class="mono">3 מתוך 4</b></div>
-      <div class="row"><span>חזרה</span><b class="mono">17:00</b></div>
-      <div class="row"><span>אחראי מטעם המוסד</span><b class="mono">050-1234567</b></div></div>
-    <div class="dcard"><b>לבדוק לפני יציאה</b>${req.map((r,i)=>`<label class="check"><input type="checkbox" id="dc${i}" ${D.checks[i]?'checked':''}> ${r}</label>`).join('')}</div>
-    <div class="dcard" style="text-align:center" id="dAct"></div>
-  </div></main>`;
-  req.forEach((_,i)=>$('#dc'+i).onchange=e=>D.checks[i]=e.target.checked);
-  const act=()=>{const a=$('#dAct');
-    if(D.stage===0){a.innerHTML=`<p class="small">כשאתה יוצא לנקודת האיסוף, לחץ כאן</p><button class="bigbtn" id="dGo">יצאתי</button>`;$('#dGo').onclick=()=>{D.stage=1;D.t1=now();toast('מנהל הטיול והסדרן קיבלו עדכון שיצאת');act()}}
-    else if(D.stage===1){a.innerHTML=`<span class="pill go" style="justify-self:center">✓ יצאת ב-${D.t1}</span><p>המיקום שלך מוצג למנהל הטיול. נסיעה טובה!</p><p class="small">בסוף היום, כשכל הנוסעים ירדו:</p><button class="bigbtn end" id="dEnd">סיימתי</button>`;$('#dEnd').onclick=()=>{D.stage=2;D.t2=now();toast('שעת הסיום נשמרה לפי GPS');act()}}
-    else{a.innerHTML=`<span class="pill go" style="justify-self:center">✓ הנסיעה הסתיימה</span><p>שעת סיום: <b class="mono">${D.t2}</b> · נרשמה לפי GPS</p><p class="small">תודה! החשבון יחושב לבד לפי ההסכם.</p><button class="btn btn-ghost" id="dReset">התחל מחדש (הדגמה)</button>`;$('#dReset').onclick=()=>{D.stage=0;act()}}
-  };act();
+  mapX.show({route:true,from:'בני ברק',to:'ירושלים'});const B=mapX.buses(1);let p=D.stage===2?1:D.stage===1?(D.p||0):0;B.set(0,p,D.stage===2?'done':'');
+  const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+  const act=D.stage===0?`<p class="g-sub" style="text-align:center">כשאתה יוצא לנקודת האיסוף</p><button class="g-bigbtn" id="gGo">יצאתי</button>`
+    :D.stage===1?`<p style="text-align:center"><span class="g-pill go">✓ יצאת ב-${D.t1}</span></p><p class="g-sub" style="text-align:center;margin-top:6px">המיקום שלך מוצג למנהל הטיול. בסוף היום:</p><button class="g-bigbtn end" id="gFin">סיימתי</button>`
+    :`<div class="g-done"><div class="g-check">${I.check}</div><div class="g-h">הנסיעה הסתיימה</div><p class="g-sub">שעת סיום <b class="mono">${D.t2}</b> נשמרה לפי GPS</p><button class="g-link" id="gRe">התחל מחדש (הדגמה)</button></div>`;
+  render(`<p class="g-sub">שלום, דוד מזרחי · הסעות הגליל</p><div class="g-h">טיול שנתי · ירושלים</div>
+    <div class="g-rc"><span class="dot"></span><div class="v">בני ברק, רחוב רבי עקיבא 100<small>איסוף 07:40</small></div><span class="ln"></span><span class="sep"></span><span class="sq"></span><div class="v">ירושלים<small>חזרה 17:00</small></div></div>
+    <div class="g-sum"><div><span>אוטובוס</span><b><span class="g-plate">78-901-23</span> · 3 מתוך 5</b></div><div style="border:0"><span>אחראי מטעם המוסד</span><b class="mono">050-1234567</b></div></div>
+    ${D.stage<2?`<div class="g-sec">לבדוק לפני יציאה</div>${req.map((r,i)=>`<label class="g-check2"><input type="checkbox" id="gK${i}" ${D.checks[i]?'checked':''}> ${r}</label>`).join('')}`:''}
+    ${act}`);
+  req.forEach((_,i)=>{const c=$('#gK'+i);if(c)c.onchange=e=>D.checks[i]=e.target.checked});
+  const g=$('#gGo'),f=$('#gFin'),r=$('#gRe');
+  if(g)g.onclick=()=>{D.stage=1;D.t1=now();toast('מנהל הטיול והסדרן קיבלו עדכון שיצאת');driver()};
+  if(f)f.onclick=()=>{D.stage=2;D.t2=now();toast('שעת הסיום נשמרה לפי GPS');driver()};
+  if(r)r.onclick=()=>{D.stage=0;D.p=0;driver()};
+  if(D.stage===1){let last=performance.now();const tick=n=>{const dt=Math.min(.1,(n-last)/1000);last=n;p=Math.min(.97,p+dt*.02);D.p=p;B.set(0,p,'');raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
 }
 
-/* ---------------- router ---------------- */
+/* ================= router ================= */
+sheet.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a||!location.hash.startsWith('#manager'))return;mgo(a.dataset.act)});
+let built=false;
 function route(){
-  clearT();
   const role=location.hash.slice(1);const on=['manager','company','driver'].includes(role);
-  document.getElementById('landing').hidden=on;document.getElementById('appView').hidden=!on;
-  if(!on)return;
-  document.querySelectorAll('.roles a').forEach(a=>a.dataset.r===role?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  ({manager,company,driver})[role]();scrollTo(0,0);
+  $('#landing').hidden=on;$('#appView').hidden=!on;document.body.style.overflow=on?'hidden':'';
+  stopAll();if(!on)return;
+  if(!built){baseMap();built=true}
+  document.querySelectorAll('.g-roles a').forEach(a=>a.dataset.r===role?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(role==='manager')mgo(M.logged&&M.screen&&!['search','live'].includes(M.screen)?M.screen:'home');
+  else if(role==='company')cgo(C.stage==='incoming'||C.stage==='wait'?'home':C.stage);
+  else driver();
 }
 addEventListener('hashchange',route);route();
 })();
-
 </script>
 
 </body>
