@@ -589,6 +589,9 @@ select.g-inp{appearance:none;-webkit-appearance:none;text-align:center;font-fami
 .g-toast i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--go)}
 .g-toast i.wait{background:var(--wait)}.g-toast i.stop{background:var(--stop)}
 @keyframes gToast{from{opacity:0;transform:translateY(-12px)}}
+.g-prof{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--ink2);background:var(--bg2);border-radius:12px;padding:6px 12px;margin-top:6px}
+.g-ask{background:var(--accentSoft);border-radius:16px;padding:12px 14px;margin-top:12px}.g-ask small{display:block;color:var(--ink2);font-size:.8rem;margin-top:6px}
+.g-stopsel{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--line)}
 .g-note{background:var(--bg2);border-radius:14px;padding:11px 13px;font-size:.88rem;margin-top:10px;line-height:1.5}
 .g-note.bad{background:var(--stopSoft)}.g-note.warn{background:var(--waitSoft)}.g-note.ok{background:var(--goSoft)}
 .g-card{border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
@@ -1311,15 +1314,33 @@ const COS=[
 ];
 const DRV=[['יוסף כהן','12-345-67'],['משה לוי','45-218-90'],['דוד מזרחי','78-901-23'],['אברהם פרץ','31-562-48'],['יעקב ביטון','66-704-15'],['שמעון אזולאי','29-835-71'],['אליהו דהן','54-117-36']];
 const FROM='בני ברק, רחוב רבי עקיבא 100';
+/* institution profile: filled once at registration, reused everywhere (demo values) */
+const PROFILE={inst:'תלמוד תורה אור החיים',code:'512345',manager:'הרב יעקב לוי',phone:'050-1234567',address:FROM};
+/* sample coordination catalog (the real one comes from Moked Teva only after an agreement) */
+const CATALOG=[
+  {id:'DEMO-S-101',label:'צפת · העיר העתיקה',reg:'גליל עליון',acts:['סיור רגלי בעיר','ביקור בבתי כנסת עתיקים']},
+  {id:'DEMO-S-102',label:'נחל עמוד · מסלול מסומן',reg:'גליל עליון',acts:['הליכה במסלול מסומן','פיקניק בחניון מוסדר']},
+  {id:'DEMO-S-103',label:'מירון · חניון מוסדר',reg:'גליל עליון',acts:['עלייה לציון','פיקניק בחניון מוסדר']},
+  {id:'DEMO-S-104',label:'ירושלים · העיר העתיקה',reg:'',acts:['סיור רגלי בעיר','ביקור בכותל המערבי']},
+  {id:'DEMO-S-105',label:'טבריה · הטיילת',reg:'כנרת וסביבתה',acts:['סיור רגלי בעיר','ביקור בקברי צדיקים']},
+  {id:'DEMO-S-110',label:'חוף הכנרת · חוף מוסדר',reg:'כנרת וסביבתה',acts:['שהייה בחוף מוסדר','פיקניק בחניון מוסדר']},
+  {id:'DEMO-S-106',label:'נחל כזיב · מסלול מים',reg:'גליל מערבי',acts:['הליכה במים','הליכה במסלול מסומן']},
+  {id:'DEMO-S-111',label:'עכו · העיר העתיקה',reg:'גליל מערבי',acts:['סיור רגלי בעיר']},
+  {id:'DEMO-S-107',label:'קצרין · העיר העתיקה',reg:'רמת הגולן',acts:['סיור רגלי בעיר']},
+  {id:'DEMO-S-108',label:'נחל זוויתן · מסלול מסומן',reg:'רמת הגולן',acts:['הליכה במסלול מסומן','הליכה במים']},
+  {id:'DEMO-S-109',label:'מצפה רמון · שפת המכתש',reg:'',acts:['תצפית ממרכז המבקרים','הליכה במסלול מסומן']}
+];
+const catById=id=>CATALOG.find(s=>s.id===id);
+const PHONE_RE=/^0\d{1,2}-?\d{7}$/;
 const TIMES=v=>{let o='';for(let m=5*60;m<=23*60;m+=30){const t=hm(m);o+=`<option${t===v?' selected':''}>${t}</option>`}return o};
 const city=s=>String(s).split(',')[0];
 
 const M={logged:false,screen:'home',trips:[
-  {name:'טיול שנתי',to:'ירושלים',from:FROM,zone:false,date:'היום',dep:'08:00',ret:'17:00',buses:5,stage:2,co:COS[0],price:7400,req:['מערכת הגברה ומיקרופון']},
-  {name:'סיור באזור',to:'גליל עליון',from:FROM,zone:true,date:'כ״ח בטבת',dep:'07:00',ret:'19:00',buses:6,stage:1,co:COS[1],price:14980,req:['העלאת אוכל ושתייה','נהג צמוד לכל היום']},
+  {moe:true,leader:{name:'הרב שלמה כהן',phone:'050-1234567'},stops:[{site:'DEMO-S-104',act:'סיור רגלי בעיר'}],name:'טיול שנתי',to:'ירושלים',from:FROM,zone:false,date:'היום',dep:'08:00',ret:'17:00',buses:5,stage:2,co:COS[0],price:7400,req:['מערכת הגברה ומיקרופון']},
+  {moe:true,leader:{name:'',phone:''},stops:[{site:'DEMO-S-101',act:'סיור רגלי בעיר'},{site:'DEMO-S-102',act:'הליכה במסלול מסומן'}],name:'סיור באזור',to:'גליל עליון',from:FROM,zone:true,date:'כ״ח בטבת',dep:'07:00',ret:'19:00',buses:6,stage:1,co:COS[1],price:14980,req:['העלאת אוכל ושתייה','נהג צמוד לכל היום']},
   {name:'יום כיף',to:'חוף הכנרת',from:FROM,zone:false,date:'לפני שבועיים',dep:'08:00',ret:'17:00',buses:4,stage:3,co:COS[1],price:7680,req:['מיזוג תקין'],rated:5}
 ],d:null,offers:[],sel:null,cur:null};
-const newDraft=()=>({from:FROM,to:null,zone:false,date:'',dep:'08:00',ret:'17:00',kids:300,req:new Set(['מערכת הגברה ומיקרופון','מיזוג תקין']),notes:''});
+const newDraft=()=>({moe:null,leader:{name:'',phone:''},stops:[],from:FROM,to:null,zone:false,date:'',dep:'08:00',ret:'17:00',kids:300,req:new Set(['מערכת הגברה ומיקרופון','מיזוג תקין']),notes:''});
 const C={logged:false,online:false,stage:'home',bid:null,won:[]};
 const D={stage:0,checks:{}};
 
@@ -1350,13 +1371,13 @@ const MS={
     if(!M.logged)return login('manager',()=>{M.logged=true;toast('נכנסת בהצלחה');mgo('home')});
     mapX.show({from:city(FROM)});
     const st=t=>t.stage===0?'<span class="g-pill wait">ממתין להצעות</span>':t.stage===1?'<span class="g-pill go">נחתם</span>':t.stage===2?'<span class="g-pill hot">● בדרך עכשיו</span>':'<span class="g-pill gray">הסתיים</span>';
-    render(`<p class="g-sub">שלום, תלמוד תורה אור החיים</p>
+    render(`<p class="g-sub">שלום, ${PROFILE.manager} · ${PROFILE.inst}</p><div class="g-prof"><span>סמל מוסד <b class="mono">${PROFILE.code}</b></span><span>נשמר מההרשמה</span></div>
       <button class="g-search" data-act="where">${I.search}<span>לאן נוסעים?</span></button>
       <div class="g-from"><i></i><span>יציאה מ: <b>${esc(FROM)}</b></span></div>
       <div class="g-sec">יעדים אחרונים</div>
       <div class="g-chips">${['ירושלים','צפת','טבריה','מירון'].map(p=>`<button class="g-chip" data-quick="${p}">${p}</button>`).join('')}<button class="g-chip" data-act="zone">סיור באזור</button></div>
       <div class="g-sec">תיאום ובטיחות <small>מוקד טבע</small></div>
-      <div>${M.trips.filter(t=>t.stage<3).map(t=>{const c=getCase(t);return`<button class="g-row" data-cc="${M.trips.indexOf(t)}"><span class="g-ic">🛡️</span><span class="t"><b>${esc(t.to)} · ${heD(c.date)}</b><small>גרסה ${c.rev} · תיק תיאום</small></span><span class="g-pill ${CST[c.status][1]}">${CST[c.status][0].split(' · ')[0]}</span><span class="chev">${I.chev}</span></button>`}).join('')}</div>
+      <div>${M.trips.filter(t=>t.stage<3&&t.moe).map(t=>{const c=getCase(t);return`<button class="g-row" data-cc="${M.trips.indexOf(t)}"><span class="g-ic">🛡️</span><span class="t"><b>${esc(t.to)} · ${heD(c.date)}</b><small>גרסה ${c.rev} · תיק תיאום</small></span><span class="g-pill ${CST[c.status][1]}">${CST[c.status][0].split(' · ')[0]}</span><span class="chev">${I.chev}</span></button>`}).join('')}</div>
       <div class="g-sec">הטיולים שלי <small>לחיצה לפרטים</small></div>
       <div>${M.trips.map((t,i)=>`<button class="g-row" data-trip="${i}"><span class="g-ic">${t.zone?I.zone:I.bus}</span><span class="t"><b>${esc(t.name)} · ${esc(t.to)}</b><small>${t.date} · ${t.buses} אוטובוסים · ${t.co?esc(t.co.n):'מכרז פתוח'}</small></span>${st(t)}<span class="chev">${I.chev}</span></button>`).join('')}</div>`);
     sheet.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{M.d=newDraft();M.d.to=b.dataset.quick;mgo('details')});
@@ -1366,17 +1387,21 @@ const MS={
   where(){
     if(!M.d)M.d=newDraft();const d=M.d;mapX.show({from:city(d.from)});
     const draw=()=>{
-      const list=(d.zone?REG:DEST);
+      const list=d.zone?REG:(d.moe?CATALOG.map(s=>({n:s.label,s:'מהקטלוג · '+s.acts.join(' / '),id:s.id})):DEST);
       render(backBar('טיול חדש')+`<div class="g-h">${d.zone?'באיזה אזור מסיירים?':'לאן נוסעים?'}</div>
+        <div class="g-ask"><b>זה טיול לתיאום משרד החינוך?</b><div class="g-seg" style="margin-top:8px"><button data-moe="1" aria-pressed="${d.moe===true}">כן</button><button data-moe="0" aria-pressed="${d.moe===false}">לא</button></div>
+        ${d.moe?'<small>היעדים נבחרים מהקטלוג, כך שלא צריך להקליד אותם שוב בתיאום.</small>':''}</div>
         <div class="g-seg"><button data-z="0" aria-pressed="${!d.zone}">נסיעה ליעד</button><button data-z="1" aria-pressed="${d.zone}">סיור באזור</button></div>
         <div class="g-rc"><span class="dot"></span><input id="gFrom" value="${esc(d.from)}" aria-label="נקודת יציאה"><span class="ln"></span><span class="sep"></span><span class="sq"></span><input id="gTo" placeholder="${d.zone?'חפש אזור':'חפש יעד'}" aria-label="יעד" value="${esc(d.to||'')}"></div>
         ${d.zone?'<p class="g-sub" style="margin-top:10px">בסיור באזור נוסעים לכל מקום באזור, בלי לפרט תחנות. המחיר קבוע ליום.</p>':''}
         <div id="gSug" style="margin-top:6px"></div>`);
       const sug=()=>{const q=$('#gTo').value.trim();const f=list.filter(p=>!q||p.n.includes(q)||p.s.includes(q));
-        $('#gSug').innerHTML=f.map(p=>`<button class="g-row" data-p="${esc(p.n)}"><span class="g-ic">${d.zone?I.zone:I.pin}</span><span class="t"><b>${p.n}</b><small>${p.s}</small></span></button>`).join('')||(q?`<button class="g-row" data-p="${esc(q)}"><span class="g-ic">${I.pin}</span><span class="t"><b>${esc(q)}</b><small>יעד אחר</small></span></button>`:'');
-        $('#gSug').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{d.to=b.dataset.p;d.from=$('#gFrom').value.trim()||FROM;mgo('details')})};
+        if(d.moe===null){$('#gSug').innerHTML='<p class="g-sub" style="margin-top:10px">קודם ענה על השאלה למעלה.</p>';return}
+        $('#gSug').innerHTML=f.map(p=>`<button class="g-row" data-p="${esc(p.n)}" data-id="${p.id||''}"><span class="g-ic">${d.zone?I.zone:I.pin}</span><span class="t"><b>${p.n}</b><small>${p.s}</small></span></button>`).join('')||(q&&!d.moe?`<button class="g-row" data-p="${esc(q)}"><span class="g-ic">${I.pin}</span><span class="t"><b>${esc(q)}</b><small>יעד אחר</small></span></button>`:'');
+        $('#gSug').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{d.to=b.dataset.p;d.from=$('#gFrom').value.trim()||FROM;if(d.moe){const id=b.dataset.id;d.stops=id?[{site:id,act:catById(id).acts[0]}]:CATALOG.filter(s=>s.reg===d.to).slice(0,1).map(s=>({site:s.id,act:s.acts[0]}));if(id)d.to=catById(id).label.split(' · ')[0]}mgo('details')})};
       sug();$('#gTo').oninput=sug;$('#gFrom').oninput=e=>{d.from=e.target.value};
       sheet.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{d.zone=b.dataset.z==='1';d.to=null;draw()});
+      sheet.querySelectorAll('[data-moe]').forEach(b=>b.onclick=()=>{d.moe=b.dataset.moe==='1';d.to=null;d.stops=[];draw()});
       setTimeout(()=>{try{$('#gTo').focus({preventScroll:true})}catch(e){}},350);
     };draw();
   },
@@ -1391,15 +1416,33 @@ const MS={
       <label class="g-lab">כמה משתתפים?</label>
       <div class="g-stepper"><button data-k="10" aria-label="עוד 10">+</button><div class="v"><b id="gKids">${d.kids}</b><small id="gBusN">${buses()} אוטובוסים</small></div><button data-k="-10" aria-label="פחות 10">−</button></div>
       <div class="g-buses" id="gBusViz"></div>
+      <label class="g-lab" for="gLN">אחראי הטיול</label><input class="g-inp" id="gLN" value="${esc(d.leader.name)}" placeholder="שם מלא">
+      <label class="g-lab" for="gLP">נייד של אחראי הטיול</label><input class="g-inp" id="gLP" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(d.leader.phone)}" placeholder="050-0000000">
+      ${d.moe?`<label class="g-lab">תחנות לתיאום משרד החינוך <span class="g-pill hot">מהקטלוג</span></label>
+      <div id="gStops">${d.stops.map((s,i)=>{const pool=d.zone?CATALOG.filter(x=>x.reg===d.to):CATALOG;const cs=catById(s.site);return`<div class="g-stopsel"><span class="g-stopn">${i+1}</span><div style="flex:1;min-width:0">
+        <select class="g-inp sm" data-ss="${i}" aria-label="אתר ${i+1}"><option value="">בחר אתר…</option>${pool.map(x=>`<option value="${x.id}"${x.id===s.site?' selected':''}>${esc(x.label)}</option>`).join('')}</select>
+        <select class="g-inp sm" data-sa="${i}" aria-label="פעילות ${i+1}" ${cs?'':'disabled'}>${(cs?cs.acts:[]).map(a=>`<option${a===s.act?' selected':''}>${esc(a)}</option>`).join('')}</select></div>
+        <button class="g-x" data-sx="${i}" aria-label="הסר תחנה">✕</button></div>`}).join('')}</div>
+      <button class="g-btn soft" id="gAddStop" style="min-height:44px;margin-top:8px">+ הוסף תחנה מהקטלוג</button>`:''}
       <label class="g-lab">מה צריך באוטובוס?</label>
       <div class="g-chips wrap">${REQ.map(r=>`<button class="g-chip" data-r="${r}" aria-pressed="${d.req.has(r)}">${r}</button>`).join('')}</div>
       <label class="g-lab" for="gNotes">עוד משהו?</label><input class="g-inp" id="gNotes" placeholder="למשל: עצירה לתפילת מנחה בדרך חזרה" value="${esc(d.notes)}">`,
-      `<button class="g-btn acc" id="gGo">קבל הצעות מ-5 חברות</button>`);
+      `<button class="g-btn acc" id="gGo">קבל הצעות מ-5 חברות</button>`,{still:M._still});M._still=false;
     const viz=()=>{$('#gKids').textContent=d.kids;$('#gBusN').textContent=buses()+' אוטובוסים';$('#gBusViz').innerHTML='<i></i>'.repeat(buses())};viz();
     sheet.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{d.kids=Math.max(10,Math.min(1500,d.kids+ +b.dataset.k));viz()});
     sheet.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;d.req.has(r)?d.req.delete(r):d.req.add(r);b.setAttribute('aria-pressed',d.req.has(r))});
     $('#gDate').onchange=e=>d.date=e.target.value;$('#gDep').onchange=e=>d.dep=e.target.value;$('#gRet').onchange=e=>d.ret=e.target.value;$('#gNotes').oninput=e=>d.notes=e.target.value;
-    $('#gGo').onclick=()=>{d.buses=buses();mgo('search')};
+    $('#gLN').oninput=e=>d.leader.name=e.target.value;$('#gLP').oninput=e=>d.leader.phone=e.target.value;
+    const redraw=()=>{const y=sheet.querySelector('.g-body').scrollTop;M._still=true;MS.details();sheet.querySelector('.g-body').scrollTop=y};
+    sheet.querySelectorAll('[data-ss]').forEach(e=>e.onchange=()=>{const s=d.stops[+e.dataset.ss];s.site=e.value;s.act=e.value?catById(e.value).acts[0]:'';redraw()});
+    sheet.querySelectorAll('[data-sa]').forEach(e=>e.onchange=()=>{d.stops[+e.dataset.sa].act=e.value});
+    sheet.querySelectorAll('[data-sx]').forEach(e=>e.onclick=()=>{d.stops.splice(+e.dataset.sx,1);redraw()});
+    const ad=$('#gAddStop');if(ad)ad.onclick=()=>{d.stops.push({site:'',act:''});redraw()};
+    $('#gGo').onclick=()=>{
+      if(!d.leader.name.trim()){toast('צריך לרשום את אחראי הטיול','stop');$('#gLN').focus();return}
+      if(!PHONE_RE.test(d.leader.phone.replace(/\s/g,''))){toast('צריך נייד תקין של אחראי הטיול','stop');$('#gLP').focus();return}
+      if(d.moe&&(!d.stops.length||d.stops.some(s=>!s.site))){toast('בחר לפחות תחנה אחת מהקטלוג','stop');return}
+      d.buses=buses();mgo('search')};
   },
   search(){
     const d=M.d,buses=d.buses,place=(d.zone?REG:DEST).find(p=>p.n===d.to)||{base:2200,nb:'אזור שכן'};
@@ -1449,7 +1492,7 @@ const MS={
     kn.onpointerup=e=>{if(sx===null)return;const dx=sx-e.clientX;sx=null;if(dx>max*.8)done();else{kn.style.transition='right .25s';fill.style.transition='width .25s';kn.style.right='6px';fill.style.width='62px';setTimeout(()=>{kn.style.transition='';fill.style.transition=''},260)}};
     kn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();max=sl.clientWidth-62;done()}};
     $('#gTap').onclick=()=>{max=sl.clientWidth-62;done()};
-    function sign(){const t={dateIso:d.date,name:d.zone?'סיור באזור':'טיול',to:d.to,from:d.from,zone:d.zone,date:d.date.split('-').reverse().join('.'),dep:d.dep,ret:d.ret,buses:d.buses,stage:1,co:o.c,price:o.price,req:[...d.req]};M.trips.unshift(t);M.cur=t;M.d=null;mgo('booked')}
+    function sign(){const t={moe:d.moe,leader:{...d.leader},stops:d.stops.map(s=>({...s})),dateIso:d.date,name:d.zone?'סיור באזור':'טיול',to:d.to,from:d.from,zone:d.zone,date:d.date.split('-').reverse().join('.'),dep:d.dep,ret:d.ret,buses:d.buses,stage:1,co:o.c,price:o.price,req:[...d.req]};M.trips.unshift(t);M.cur=t;M.d=null;mgo('booked')}
   },
   booked(){
     const t=M.cur;mapX.show({route:!t.zone,zone:t.zone,from:city(t.from),to:t.to});
@@ -1460,7 +1503,7 @@ const MS={
         <div style="animation-delay:1s"><i>✓</i>נפתחה קבוצת וואטסאפ עם כל הנהגים</div>
         <div style="animation-delay:1.4s"><i>✓</i>שעה לפני היציאה תקבל רמזור נהגים</div>
       </div>`,
-      `<button class="g-btn acc" data-act="coord">פתח תיק תיאום מול מוקד טבע</button><button class="g-btn soft" data-act="live">ראה איך ייראה יום הטיול</button><button class="g-btn soft" data-act="home">חזרה לדף הראשי</button>`);
+      `${t.moe?'<button class="g-btn acc" data-act="coord">פתח תיק תיאום מול מוקד טבע</button>':''}<button class="g-btn ${t.moe?'soft':'acc'}" data-act="live">ראה איך ייראה יום הטיול</button><button class="g-btn soft" data-act="home">חזרה לדף הראשי</button>`);
   },
   live(){
     const t=M.cur;const n=Math.min(t.buses,6);
@@ -1509,14 +1552,7 @@ const FLOWL=['טיוטה','מוכן','הועבר','דווח שנשלח','מסמ�
 CST.UNKNOWN=['לא ברור אם הבקשה נקלטה · בודקים','stop'];
 /* ---- coordination adapters: manual (today) · mock (demo of a future API) · authorized_api (off until a signed agreement) ---- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const DEMO_SITES=[
-  {id:'DEMO-S-101',label:'צפת · העיר העתיקה',acts:['סיור רגלי בעיר','ביקור בבתי כנסת עתיקים']},
-  {id:'DEMO-S-102',label:'נחל עמוד · מסלול מסומן',acts:['הליכה במסלול מסומן','פיקניק בחניון מוסדר']},
-  {id:'DEMO-S-103',label:'מירון · חניון מוסדר',acts:['עלייה לציון','פיקניק בחניון מוסדר']},
-  {id:'DEMO-S-104',label:'ירושלים · העיר העתיקה',acts:['סיור רגלי בעיר','ביקור בכותל המערבי']},
-  {id:'DEMO-S-105',label:'טבריה · הטיילת',acts:['סיור רגלי בעיר','ביקור בקברי צדיקים']},
-  {id:'DEMO-S-106',label:'נחל כזיב · מסלול מים',acts:['הליכה במים','הליכה במסלול מסומן']}
-];
+const DEMO_SITES=CATALOG;
 const MOCK_DB={};   // idempotencyKey -> {no, polls}
 const ADAPTERS={
   manual:{mode:'manual',label:'ידני (היום)',
@@ -1557,11 +1593,11 @@ const nowS=()=>{const d=new Date();return heD(d.toISOString().slice(0,10))+' '+p
 let rid=1;
 function getCase(t){
   if(t.cc)return t.cc;
-  const sites=t.zone?[['צפת','סיור בעיר העתיקה'],['נחל עמוד','הליכה במסלול מסומן']]:[[t.to,'סיור']];
+  const sites=(t.stops&&t.stops.length?t.stops:[]).map(s=>{const cs=catById(s.site);return cs?[cs.label,s.act,cs.id]:[s.site,s.act,null]});
   const c={rev:1,status:'DRAFT',title:`${t.name} · ${t.to}`,date:/^\d{4}-/.test(t.dateIso||'')?t.dateIso:isoIn(t.stage===2?0:12),endDate:'',gFrom:5,gTo:6,count:t.buses?t.buses*48:240,
-    rows:[{id:rid++,site:t.from||FROM,act:'יציאה מהמוסד',time:t.dep||'08:00',origin:true},...sites.map(([s,a],i)=>({id:rid++,site:s,act:a,time:i?'12:30':'10:00',origin:false}))],
-    mode:'manual',raw:'',busy:false,consent:false,simFail:false,catalog:null,leader:{name:'',phone:''},req:{tracking:'unknown',medical:null,security:null,guidance:'',source:''},imei:'',app:{installed:false,perms:false},extNo:'',doc:null,verified:null,checks:{mgr:false,outbound:false,dayReq:null,day:false},hist:[['נפתח תיק תיאום',nowS()]],missing:null};
-  if(t.stage===2){Object.assign(c,{status:'VERIFIED',extNo:'DEMO-48213',doc:'אישור_טיול_DEMO.pdf',verified:{by:'מנהל המוסד',at:'אתמול 18:40',rev:1},leader:{name:'הרב שלמה כהן',phone:'050-1234567'},req:{tracking:'cellular',medical:1,security:0,guidance:'עצירה רק בחניונים מוסדרים'}});c.checks={mgr:true,outbound:true,dayReq:false,day:false};c.hist.push(['דווח מספר טיול DEMO-48213','שלשום'],['התקבל מסמך אישור','אתמול'],['האישור נבדק מול גרסה 1','אתמול 18:40'])}
+    rows:[{id:rid++,site:t.from||FROM,act:'יציאה מהמוסד',time:t.dep||'08:00',origin:true},...sites.map(([s,a,id],i)=>{const cs=id&&catById(id);return{id:rid++,site:s,act:a,time:i?'12:30':'10:00',origin:false,extSite:id||null,acts:cs?cs.acts.map((x,k)=>({label:x,externalId:id+'-A'+(k+1)})):[],extAct:cs?id+'-A'+(cs.acts.indexOf(a)+1):null}})],
+    mode:'manual',raw:'',busy:false,consent:false,simFail:false,catalog:null,leader:{name:t.leader?.name||'',phone:t.leader?.phone||''},req:{tracking:'unknown',medical:null,security:null,guidance:'',source:''},imei:'',app:{installed:false,perms:false},extNo:'',doc:null,verified:null,checks:{mgr:false,outbound:false,dayReq:null,day:false},hist:[['נפתח תיק תיאום',nowS()]],missing:null};
+  if(t.stage===2){Object.assign(c,{status:'VERIFIED',extNo:'DEMO-48213',doc:'אישור_טיול_DEMO.pdf',verified:{by:PROFILE.manager,at:'אתמול 18:40',rev:1},req:{tracking:'cellular',medical:1,security:0,guidance:'עצירה רק בחניונים מוסדרים'}});c.checks={mgr:true,outbound:true,dayReq:false,day:false};c.hist.push(['דווח מספר טיול DEMO-48213','שלשום'],['התקבל מסמך אישור','אתמול'],['האישור נבדק מול גרסה 1','אתמול 18:40'])}
   return t.cc=c;
 }
 function caseMissing(c){
@@ -1631,7 +1667,7 @@ MS.coord=function(){
             <span class="g-pill ${r.extSite?'hot':'wait'}" style="margin-top:4px">${r.extSite?'נבחר מקטלוג הדגמה · '+r.extSite:'צריך לבחור מהקטלוג'}</span>`:`
             <input class="g-inp sm" data-rs="${r.id}" value="${esc(r.site)}" placeholder="שם האתר" aria-label="אתר בתחנה ${i}">
             <input class="g-inp sm" data-ra="${r.id}" value="${esc(r.act)}" placeholder="פעילות" aria-label="פעילות בתחנה ${i}">
-            <span class="g-pill wait" style="margin-top:4px">טרם אומת מול הקטלוג הרשמי</span>`}`}
+            <span class="g-pill ${r.extSite?'hot':'wait'}" style="margin-top:4px">${r.extSite?'נבחר מהקטלוג בשלב המכרז · '+r.extSite:'טרם אומת מול הקטלוג הרשמי'}</span>`}`}
           </div>
           ${r.origin?'':`<button class="g-x" data-rx="${r.id}" aria-label="הסר תחנה">✕</button>`}
         </div>`).join('')}
@@ -1639,7 +1675,7 @@ MS.coord=function(){
       </div>
 
       <div class="g-card"><div class="g-sec" style="margin-top:0">3. אחראים</div>
-        <div class="g-sum" style="margin-top:0"><div><span>רכז התיאום</span><b>מנהל המוסד (אתה)</b></div></div>
+        <div class="g-sum" style="margin-top:0"><div><span>מוסד</span><b>${PROFILE.inst}</b></div><div><span>סמל מוסד</span><b class="mono">${PROFILE.code} <span class="g-pill go">מההרשמה</span></b></div><div><span>רכז התיאום</span><b>${PROFILE.manager}</b></div></div>
         <label class="g-lab" for="ccLN">אחראי הטיול בשטח</label><input class="g-inp" id="ccLN" value="${esc(c.leader.name)}" placeholder="שם מלא">
         <label class="g-lab" for="ccLP">טלפון נייד של האחראי</label><input class="g-inp" id="ccLP" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(c.leader.phone)}" placeholder="050-0000000">
         <p class="g-sub" style="font-size:.8rem;margin-top:6px">מספר תעודת זהות לא נאסף בטיבוס. מזינים אותו ישירות באתר מוקד טבע.</p>
@@ -1666,7 +1702,7 @@ MS.coord=function(){
           ${c.missing&&c.missing.length?`<div class="g-note bad"><b>חסר לפני העברה:</b><br>${c.missing.map(x=>'• '+x).join('<br>')}</div>`:''}
           ${c.status==='DRAFT'?`<button class="g-btn" id="ccChk">בדוק מה חסר</button>`:`
             <p class="g-sub" style="margin-bottom:8px">הכל מוכן. העתק את הפרטים, פתח את אתר מוקד טבע והזדהה שם. <b>טיבוס לא שומרת סיסמה או קוד.</b></p>
-            <div class="g-copy">${[['שם הטיול',c.title],['תאריך',heD(c.date)+(c.endDate?' עד '+heD(c.endDate):'')],['שכבות',GR[c.gFrom]+(c.gTo!==c.gFrom?' עד '+GR[c.gTo]:'')],['מספר מטיילים',c.count],...c.rows.filter(r=>!r.origin).map((r,i)=>[`תחנה ${i+1}`,r.site+' · '+r.act]),['אחראי בשטח',c.leader.name+' · '+c.leader.phone]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b><button data-cp="${esc(v)}" aria-label="העתק ${k}">העתק</button></div>`).join('')}</div>
+            <div class="g-copy">${[['סמל מוסד',PROFILE.code],['שם הטיול',c.title],['תאריך',heD(c.date)+(c.endDate?' עד '+heD(c.endDate):'')],['שכבות',GR[c.gFrom]+(c.gTo!==c.gFrom?' עד '+GR[c.gTo]:'')],['מספר מטיילים',c.count],...c.rows.filter(r=>!r.origin).map((r,i)=>[`תחנה ${i+1}`,r.site+' · '+r.act]),['אחראי בשטח',c.leader.name+' · '+c.leader.phone]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b><button data-cp="${esc(v)}" aria-label="העתק ${k}">העתק</button></div>`).join('')}</div>
             <a class="g-btn acc" id="ccOpen" href="${PORTAL}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-top:10px">פתח את אתר מוקד טבע ↗</a>
             ${c.status==='HANDOFF'?`<label class="g-lab" for="ccNo">אחרי השליחה שם: מספר הטיול שקיבלת</label><div class="g-g2" style="grid-template-columns:1fr auto"><input class="g-inp" id="ccNo" dir="ltr" style="text-align:right" placeholder="מספר טיול"><button class="g-btn" id="ccNoB" style="min-height:50px">שמור</button></div>`:''}`}
         `:`
@@ -1714,14 +1750,14 @@ MS.coord=function(){
     on('#ccNoB','onclick',()=>{const v=$('#ccNo').value.trim();if(!v){toast('כתוב את מספר הטיול שקיבלת','stop');return}c.extNo=v;c.status='SUBMITTED';c.hist.push([`דווח מספר טיול ${v}`,nowS()]);toast('נשמר. הבקשה נרשמה — זה עדיין לא אישור','wait');draw()});
     on('#ccF','onchange',e=>{const f=e.target.files[0];if(!f)return;if(!/\.(pdf|png|jpe?g)$/i.test(f.name)||f.size>10*1024*1024){toast('אפשר להעלות רק PDF או תמונה עד 10MB','stop');return}c.doc=f.name;c.status='RECEIVED';c.hist.push([`הועלה מסמך ${f.name}`,nowS()]);draw()});
     on('#ccDR','onchange',e=>{c.checks.dayReq=e.target.checked;draw()});
-    on('#ccV','onclick',()=>{if(/^DEMO-/i.test(c.extNo)&&c.mode==='mock'){toast('אי אפשר לאשר מספר הדגמה','stop');return}c.status='VERIFIED';c.verified={by:'מנהל המוסד',at:nowS(),rev:c.rev};c.hist.push([`האישור נבדק מול גרסה ${c.rev}`,nowS()]);toast('נרשם שהאישור נבדק מול הגרסה הנוכחית');draw()});
+    on('#ccV','onclick',()=>{if(/^DEMO-/i.test(c.extNo)&&c.mode==='mock'){toast('אי אפשר לאשר מספר הדגמה','stop');return}c.status='VERIFIED';c.verified={by:PROFILE.manager,at:nowS(),rev:c.rev};c.hist.push([`האישור נבדק מול גרסה ${c.rev}`,nowS()]);toast('נרשם שהאישור נבדק מול הגרסה הנוכחית');draw()});
     on('#ccRe','onclick',()=>{c.status='SUBMITTED';c.doc=null;c.checks.dayReq=null;c.checks.day=false;c.hist.push([`דווח עדכון גרסה ${c.rev} מול הלשכה`,nowS()]);toast('נרשם. מחכים למסמך אישור מעודכן','wait');draw()});
     on('#ccApp','onchange',e=>{c.app.installed=e.target.checked;draw()});
     const A=()=>ADAPTERS[c.mode];
     sheet.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{const m=b.dataset.mode;if(m===c.mode||ADAPTERS[m].enabled===false)return;
       if(['SUBMITTED','RECEIVED','VERIFIED','UNKNOWN'].includes(c.status)){toast('אי אפשר להחליף שיטה אחרי הגשה','stop');return}
       c.mode=m;c.missing=null;if(c.status==='READY'||c.status==='HANDOFF')c.status='DRAFT';c.hist.push(['שיטת ההגשה: '+ADAPTERS[m].label,nowS()]);
-      if(m==='mock'&&!c.catalog){c.busy=true;draw();c.catalog=await ADAPTERS.mock.searchSites('');c.busy=false}draw()});
+      if(m==='mock'&&!c.catalog){c.catalog=CATALOG.map(s=>({label:s.label,externalId:s.id}))}draw()});
     sheet.querySelectorAll('[data-ms]').forEach(e=>e.onchange=async()=>{const r=c.rows.find(x=>x.id==e.dataset.ms);const s=c.catalog.find(x=>x.externalId===e.value);
       r.extSite=s?s.externalId:null;r.site=s?s.label:'';r.act='';r.extAct=null;r.acts=s?await A().getActivities(s.externalId):[];caseChanged(c,'מסלול');draw()});
     sheet.querySelectorAll('[data-ma]').forEach(e=>e.onchange=()=>{const r=c.rows.find(x=>x.id==e.dataset.ma);const a=(r.acts||[]).find(x=>x.externalId===e.value);r.extAct=a?a.externalId:null;r.act=a?a.label:'';caseChanged(c,'מסלול');draw()});
