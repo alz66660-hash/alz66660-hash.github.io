@@ -589,6 +589,26 @@ select.g-inp{appearance:none;-webkit-appearance:none;text-align:center;font-fami
 .g-toast i{width:9px;height:9px;border-radius:50%;flex:none;background:var(--go)}
 .g-toast i.wait{background:var(--wait)}.g-toast i.stop{background:var(--stop)}
 @keyframes gToast{from{opacity:0;transform:translateY(-12px)}}
+.g-note{background:var(--bg2);border-radius:14px;padding:11px 13px;font-size:.88rem;margin-top:10px;line-height:1.5}
+.g-note.bad{background:var(--stopSoft)}.g-note.warn{background:var(--waitSoft)}.g-note.ok{background:var(--goSoft)}
+.g-card{border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:14px}
+.g-inp.sm{height:42px;margin-top:6px}
+.g-stop{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
+.g-stop:last-of-type{border-bottom:0}
+.g-stop b,.g-stop small{display:block}.g-stop small{color:var(--ink2);font-size:.8rem}
+.g-stopn{width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:.85rem;flex:none;margin-top:6px}
+.g-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg2);flex:none;margin-top:6px}
+.g-det{margin-top:10px}.g-det summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0}
+.g-copy{display:grid;gap:6px}
+.g-copy div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px 10px;font-size:.88rem}
+.g-copy span{color:var(--ink2)}.g-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-copy button{border:0;background:var(--surface);border-radius:9px;padding:.3em .7em;font-weight:700;font-size:.8rem}
+.g-task{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.g-task i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--line)}
+.g-task i.go{background:var(--go)}.g-task i.wait{background:var(--wait)}.g-task i.stop{background:var(--stop)}
+.g-task b,.g-task small{display:block}.g-task small{color:var(--ink2);font-size:.8rem}
+.g-hist{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:.85rem;border-bottom:1px dashed var(--line)}
+.g-hist small{color:var(--ink2);white-space:nowrap}
 @media (max-width:899px){.g-map{bottom:auto;height:44vh;height:44svh}.g-lbl{font-size:42px;stroke-width:10px}.g-city{font-size:30px}.g-sheet{max-height:60vh;max-height:60svh}}
 @media (prefers-reduced-motion:reduce){#appView *{animation:none!important;transition:none!important}}
 
@@ -1306,8 +1326,8 @@ const D={stage:0,checks:{}};
 /* ================= sheet helpers ================= */
 function render(body,foot='',opts={}){
   sheet.innerHTML=`<div class="g-handle"></div><div class="g-body">${body}</div>${foot?`<div class="g-foot">${foot}</div>`:''}`;
-  sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
-  sheet.querySelector('.g-body').scrollTop=0;
+  if(!opts.still){sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
+  sheet.querySelector('.g-body').scrollTop=0}
 }
 const backBar=(t,act='home')=>`<div class="g-back"><button data-act="${act}" aria-label="חזרה">${I.back}</button><span class="t">${t}</span></div>`;
 const routeCard=(d)=>`<div class="g-rc"><span class="dot"></span><div class="v">${esc(d.from)}</div><span class="ln"></span><span class="sep"></span><span class="sq"></span><div class="v">${esc(d.to||'')}${d.zone?' <span class="g-pill go">סיור באזור</span>':''}</div></div>`;
@@ -1335,9 +1355,12 @@ const MS={
       <div class="g-from"><i></i><span>יציאה מ: <b>${esc(FROM)}</b></span></div>
       <div class="g-sec">יעדים אחרונים</div>
       <div class="g-chips">${['ירושלים','צפת','טבריה','מירון'].map(p=>`<button class="g-chip" data-quick="${p}">${p}</button>`).join('')}<button class="g-chip" data-act="zone">סיור באזור</button></div>
+      <div class="g-sec">תיאום ובטיחות <small>מוקד טבע</small></div>
+      <div>${M.trips.filter(t=>t.stage<3).map(t=>{const c=getCase(t);return`<button class="g-row" data-cc="${M.trips.indexOf(t)}"><span class="g-ic">🛡️</span><span class="t"><b>${esc(t.to)} · ${heD(c.date)}</b><small>גרסה ${c.rev} · תיק תיאום</small></span><span class="g-pill ${CST[c.status][1]}">${CST[c.status][0].split(' · ')[0]}</span><span class="chev">${I.chev}</span></button>`}).join('')}</div>
       <div class="g-sec">הטיולים שלי <small>לחיצה לפרטים</small></div>
       <div>${M.trips.map((t,i)=>`<button class="g-row" data-trip="${i}"><span class="g-ic">${t.zone?I.zone:I.bus}</span><span class="t"><b>${esc(t.name)} · ${esc(t.to)}</b><small>${t.date} · ${t.buses} אוטובוסים · ${t.co?esc(t.co.n):'מכרז פתוח'}</small></span>${st(t)}<span class="chev">${I.chev}</span></button>`).join('')}</div>`);
     sheet.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{M.d=newDraft();M.d.to=b.dataset.quick;mgo('details')});
+    sheet.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{M.cur=M.trips[+b.dataset.cc];mgo('coord')});
     sheet.querySelectorAll('[data-trip]').forEach(b=>b.onclick=()=>{M.cur=M.trips[+b.dataset.trip];const s=M.cur.stage;mgo(s===2?'live':s===3?'receipt':s===1?'booked':'home')});
   },
   where(){
@@ -1426,7 +1449,7 @@ const MS={
     kn.onpointerup=e=>{if(sx===null)return;const dx=sx-e.clientX;sx=null;if(dx>max*.8)done();else{kn.style.transition='right .25s';fill.style.transition='width .25s';kn.style.right='6px';fill.style.width='62px';setTimeout(()=>{kn.style.transition='';fill.style.transition=''},260)}};
     kn.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();max=sl.clientWidth-62;done()}};
     $('#gTap').onclick=()=>{max=sl.clientWidth-62;done()};
-    function sign(){const t={name:d.zone?'סיור באזור':'טיול',to:d.to,from:d.from,zone:d.zone,date:d.date.split('-').reverse().join('.'),dep:d.dep,ret:d.ret,buses:d.buses,stage:1,co:o.c,price:o.price,req:[...d.req]};M.trips.unshift(t);M.cur=t;M.d=null;mgo('booked')}
+    function sign(){const t={dateIso:d.date,name:d.zone?'סיור באזור':'טיול',to:d.to,from:d.from,zone:d.zone,date:d.date.split('-').reverse().join('.'),dep:d.dep,ret:d.ret,buses:d.buses,stage:1,co:o.c,price:o.price,req:[...d.req]};M.trips.unshift(t);M.cur=t;M.d=null;mgo('booked')}
   },
   booked(){
     const t=M.cur;mapX.show({route:!t.zone,zone:t.zone,from:city(t.from),to:t.to});
@@ -1437,7 +1460,7 @@ const MS={
         <div style="animation-delay:1s"><i>✓</i>נפתחה קבוצת וואטסאפ עם כל הנהגים</div>
         <div style="animation-delay:1.4s"><i>✓</i>שעה לפני היציאה תקבל רמזור נהגים</div>
       </div>`,
-      `<button class="g-btn acc" data-act="live">ראה איך ייראה יום הטיול</button><button class="g-btn soft" data-act="home">חזרה לדף הראשי</button>`);
+      `<button class="g-btn acc" data-act="coord">פתח תיק תיאום מול מוקד טבע</button><button class="g-btn soft" data-act="live">ראה איך ייראה יום הטיול</button><button class="g-btn soft" data-act="home">חזרה לדף הראשי</button>`);
   },
   live(){
     const t=M.cur;const n=Math.min(t.buses,6);
@@ -1476,6 +1499,170 @@ const MS={
       `<button class="g-btn" data-act="home">${t.rated?'חזרה לדף הראשי':'שלח וחזור לדף הראשי'}</button>`);
     sheet.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{t.rated=+b.dataset.s;sheet.querySelectorAll('[data-s]').forEach(x=>x.classList.toggle('on',+x.dataset.s<=t.rated))});
   }
+};
+/* ================= coordination case (manual handoff only) ================= */
+const PORTAL='https://www.mokedteva.co.il/EducationTravelers/TripCoordination';
+const GR=['גן','א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳','ט׳','י׳','י״א','י״ב'];
+const CST={DRAFT:['טיוטה','gray'],READY:['מוכן להעברה','wait'],HANDOFF:['הועבר לאתר מוקד טבע','wait'],SUBMITTED:['דווח שנשלח · זה עדיין לא אישור','wait'],RECEIVED:['התקבל מסמך · ממתין לבדיקה','wait'],VERIFIED:['אישור נבדק מול הגרסה','go'],STALE:['השתנה אחרי ההגשה · צריך לעדכן','stop']};
+const FLOW=['DRAFT','READY','HANDOFF','SUBMITTED','RECEIVED','VERIFIED'];
+const FLOWL=['טיוטה','מוכן','הועבר','דווח שנשלח','מסמך התקבל','נבדק'];
+const isoIn=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+const heD=s=>s?s.split('-').reverse().join('.'):'';
+const nowS=()=>{const d=new Date();return heD(d.toISOString().slice(0,10))+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+let rid=1;
+function getCase(t){
+  if(t.cc)return t.cc;
+  const sites=t.zone?[['צפת','סיור בעיר העתיקה'],['נחל עמוד','הליכה במסלול מסומן']]:[[t.to,'סיור']];
+  const c={rev:1,status:'DRAFT',title:`${t.name} · ${t.to}`,date:/^\d{4}-/.test(t.dateIso||'')?t.dateIso:isoIn(t.stage===2?0:12),endDate:'',gFrom:5,gTo:6,count:t.buses?t.buses*48:240,
+    rows:[{id:rid++,site:t.from||FROM,act:'יציאה מהמוסד',time:t.dep||'08:00',origin:true},...sites.map(([s,a],i)=>({id:rid++,site:s,act:a,time:i?'12:30':'10:00',origin:false}))],
+    leader:{name:'',phone:''},req:{tracking:'unknown',medical:null,security:null,guidance:''},imei:'',extNo:'',doc:null,verified:null,checks:{mgr:false,outbound:false,dayReq:null,day:false},hist:[['נפתח תיק תיאום',nowS()]],missing:null};
+  if(t.stage===2){Object.assign(c,{status:'VERIFIED',extNo:'DEMO-48213',doc:'אישור_טיול_DEMO.pdf',verified:{by:'מנהל המוסד',at:'אתמול 18:40',rev:1},leader:{name:'הרב שלמה כהן',phone:'050-1234567'},req:{tracking:'cellular',medical:1,security:0,guidance:'עצירה רק בחניונים מוסדרים'}});c.checks={mgr:true,outbound:true,dayReq:false,day:false};c.hist.push(['דווח מספר טיול DEMO-48213','שלשום'],['התקבל מסמך אישור','אתמול'],['האישור נבדק מול גרסה 1','אתמול 18:40'])}
+  return t.cc=c;
+}
+function caseMissing(c){
+  const m=[];
+  if(!c.title.trim())m.push('שם הטיול');
+  if(!c.date)m.push('תאריך יציאה');
+  if(c.endDate&&c.endDate<c.date)m.push('תאריך הסיום לפני תאריך היציאה');
+  if(!(c.count>0))m.push('מספר מטיילים (גדול מאפס)');
+  if(c.gTo<c.gFrom)m.push('טווח הגילאים הפוך');
+  const st=c.rows.filter(r=>!r.origin);
+  if(!st.length)m.push('לפחות תחנה אחת במסלול');
+  st.forEach((r,i)=>{if(!r.site.trim()||!r.act.trim())m.push(`אתר ופעילות בתחנה ${i+1}`)});
+  if(!c.leader.name.trim())m.push('שם אחראי הטיול בשטח');
+  if(!/^0\d{1,2}-?\d{7}$/.test(c.leader.phone.replace(/\s/g,'')))m.push('טלפון נייד תקין של האחראי');
+  return m;
+}
+function caseChanged(c,what){
+  if(['SUBMITTED','RECEIVED','VERIFIED'].includes(c.status)){
+    c.rev++;c.status='STALE';c.verified=null;c.checks.mgr=false;c.checks.outbound=false;c.hist.push([`שינוי ב${what} · נפתחה גרסה ${c.rev}`,nowS()]);toast(`נפתחה גרסה ${c.rev}. צריך לעדכן את השינוי מול לשכת התיאום`,'stop');return true}
+  if(c.status==='READY'||c.status==='HANDOFF'){c.status='DRAFT'}
+  c.missing=null;return false;
+}
+const unk=v=>v===null||v===undefined||v===''?'<span class="g-pill gray">לא ידוע</span>':`<b class="mono">${v}</b>`;
+MS.coord=function(){
+  const t=M.cur,c=getCase(t);let drawn=false;
+  mapX.show({route:!t.zone,zone:t.zone,from:city(t.from||FROM),to:t.to});
+  const draw=()=>{
+    const y=sheet.querySelector('.g-body')?.scrollTop||0;
+    const days=Math.round((new Date(c.date)-new Date(new Date().toISOString().slice(0,10)))/864e5);
+    const idx=FLOW.indexOf(c.status);
+    const locked=['SUBMITTED','RECEIVED','VERIFIED','STALE'].includes(c.status);
+    const tasks=[
+      ['תיאום מול מוקד טבע',c.status==='VERIFIED'?'go':c.status==='STALE'?'stop':'wait',c.status==='VERIFIED'?`נבדק · גרסה ${c.verified.rev}`:CST[c.status][0]],
+      ['מסמך אישור רשמי',c.doc?(c.status==='VERIFIED'?'go':'wait'):'gray',c.doc?esc(c.doc):'עוד לא הועלה'],
+      ['אישור מנהל המוסד',c.checks.mgr?'go':'gray',c.checks.mgr?'אושר':'פתוח'],
+      ['מכשיר איתור',c.req.tracking==='satellite'?(c.imei?'go':'stop'):c.req.tracking==='unknown'?'gray':'go',c.req.tracking==='satellite'?(c.imei?'מספר מכשיר הוזן':'נדרש מכשיר לווייני · חסר מספר מכשיר'):c.req.tracking==='unknown'?'לא ידוע עדיין':c.req.tracking==='cellular'?'סלולרי':'לא נדרש'],
+      ['וידוא יציאה בערב הטיול',c.checks.outbound?'go':'gray',c.checks.outbound?'בוצע · זה לא אישור יום':'פתוח'],
+      ...(c.checks.dayReq?[['אישור יום (נדרש לפי המסמך)',c.checks.day?'go':'stop',c.checks.day?'התקבל':'עוד לא התקבל']]:[])
+    ];
+    const ready=tasks.every(x=>x[1]==='go');
+    render(backBar('תיק תיאום ובטיחות','home')+`
+      <div class="g-h">${esc(c.title)}</div>
+      <p class="g-sub">גרסה ${c.rev} · <span class="g-pill ${CST[c.status][1]}">${CST[c.status][0]}</span></p>
+      <div class="g-prog">${FLOW.map((s,i)=>`<i class="${c.status==='STALE'?(i<3?'on':''):(i<=idx?'on':'')}"></i>`).join('')}</div>
+      <div class="g-progl">${FLOWL.map(l=>`<span>${l}</span>`).join('')}</div>
+      <div class="g-note">טיבוס עוזרת להכין ולעקוב, אבל <b>לא שולחת בקשה ולא מאשרת טיול</b>. ההגשה נעשית רק באתר מוקד טבע, וההחלטה נשארת אצל לשכת התיאום.</div>
+      ${days>=0?`<div class="g-note ${days<10?'bad':days<14?'warn':''}">נשארו <b>${days}</b> ימים עד היציאה. לפי הפרסום: להגיש לפחות 10 ימים מראש, ו-14 ימים באזור שבאחריות הצבא. זו תזכורת בלבד ולא הבטחה לאישור.</div>`:''}
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">1. פרטי הטיול</div>
+        <label class="g-lab" for="ccT">שם הטיול</label><input class="g-inp" id="ccT" maxlength="150" value="${esc(c.title)}">
+        <div class="g-g2"><div><label class="g-lab" for="ccD">תאריך יציאה</label><input class="g-inp" type="date" id="ccD" value="${c.date}"></div><div><label class="g-lab" for="ccE">תאריך סיום (אם יותר מיום)</label><input class="g-inp" type="date" id="ccE" value="${c.endDate}"></div></div>
+        <div class="g-g2"><div><label class="g-lab" for="ccGF">משכבה</label><select class="g-inp" id="ccGF">${GR.map((g,i)=>`<option value="${i}"${i===c.gFrom?' selected':''}>${g}</option>`).join('')}</select></div><div><label class="g-lab" for="ccGT">עד שכבה</label><select class="g-inp" id="ccGT">${GR.map((g,i)=>`<option value="${i}"${i===c.gTo?' selected':''}>${g}</option>`).join('')}</select></div></div>
+        <label class="g-lab" for="ccN">מספר מטיילים</label><input class="g-inp" id="ccN" inputmode="numeric" value="${c.count}">
+        <p class="g-sub" style="font-size:.78rem;margin-top:4px">האם המספר כולל צוות ומלווים — צריך לברר מול מוקד טבע.</p>
+      </div>
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">2. המסלול <small>אתר ופעילות בכל תחנה</small></div>
+        ${c.rows.map((r,i)=>`<div class="g-stop">
+          <span class="g-stopn">${r.origin?'●':i}</span>
+          <div style="flex:1;min-width:0">
+            ${r.origin?`<b>${esc(r.site)}</b><small>יציאה מהמוסד · ${r.time}</small>`:`
+            <input class="g-inp sm" data-rs="${r.id}" value="${esc(r.site)}" placeholder="שם האתר" aria-label="אתר בתחנה ${i}">
+            <input class="g-inp sm" data-ra="${r.id}" value="${esc(r.act)}" placeholder="פעילות" aria-label="פעילות בתחנה ${i}">
+            <span class="g-pill wait" style="margin-top:4px">טרם אומת מול הקטלוג הרשמי</span>`}
+          </div>
+          ${r.origin?'':`<button class="g-x" data-rx="${r.id}" aria-label="הסר תחנה">✕</button>`}
+        </div>`).join('')}
+        <button class="g-btn soft" id="ccAdd" style="min-height:46px;margin-top:8px">+ הוסף תחנה</button>
+      </div>
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">3. אחראים</div>
+        <div class="g-sum" style="margin-top:0"><div><span>רכז התיאום</span><b>מנהל המוסד (אתה)</b></div></div>
+        <label class="g-lab" for="ccLN">אחראי הטיול בשטח</label><input class="g-inp" id="ccLN" value="${esc(c.leader.name)}" placeholder="שם מלא">
+        <label class="g-lab" for="ccLP">טלפון נייד של האחראי</label><input class="g-inp" id="ccLP" inputmode="tel" dir="ltr" style="text-align:right" value="${esc(c.leader.phone)}" placeholder="050-0000000">
+        <p class="g-sub" style="font-size:.8rem;margin-top:6px">מספר תעודת זהות לא נאסף בטיבוס. מזינים אותו ישירות באתר מוקד טבע.</p>
+      </div>
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">4. ליווי ואיתור <small>רק לפי מסמך רשמי</small></div>
+        <p class="g-sub" style="font-size:.85rem">טיבוס לא מחשבת דרישות ליווי. מה שלא התקבל מהגורם הרשמי מוצג כ"לא ידוע", לא כאפס.</p>
+        <div class="g-sum"><div><span>ליווי רפואי</span>${unk(c.req.medical)}</div><div><span>אבטחה</span>${unk(c.req.security)}</div><div style="border:0"><span>איתור</span>${c.req.tracking==='unknown'?unk(null):`<b>${{none:'לא נדרש',cellular:'סלולרי',satellite:'לווייני'}[c.req.tracking]}</b>`}</div></div>
+        <details class="g-det"><summary>רשום לפי המסמך שקיבלת</summary>
+          <div class="g-g2"><div><label class="g-lab" for="ccRM">מלווים רפואיים</label><input class="g-inp" id="ccRM" inputmode="numeric" value="${c.req.medical??''}" placeholder="לא ידוע"></div><div><label class="g-lab" for="ccRS">מאבטחים</label><input class="g-inp" id="ccRS" inputmode="numeric" value="${c.req.security??''}" placeholder="לא ידוע"></div></div>
+          <label class="g-lab" for="ccRT">איתור</label><select class="g-inp" id="ccRT">${[['unknown','לא ידוע'],['none','לא נדרש'],['cellular','סלולרי'],['satellite','לווייני']].map(([v,l])=>`<option value="${v}"${v===c.req.tracking?' selected':''}>${l}</option>`).join('')}</select>
+          ${c.req.tracking==='satellite'?`<label class="g-lab" for="ccIM">מספר מכשיר לווייני (אפשר להשלים עד היציאה)</label><input class="g-inp" id="ccIM" inputmode="numeric" dir="ltr" style="text-align:right" value="${esc(c.imei)}" placeholder="15 ספרות">`:''}
+        </details>
+      </div>
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">5. הגשה באתר מוקד טבע</div>
+        ${c.status==='STALE'?`<div class="g-note bad">שינית פרטים אחרי ההגשה. צריך לעדכן את השינוי באתר מוקד טבע או מול לשכת התיאום. האישור הקודם לא חל אוטומטית על גרסה ${c.rev}.</div><button class="g-btn" id="ccRe">עדכנתי את השינוי מול הלשכה</button>`:
+        !locked?`
+          ${c.missing&&c.missing.length?`<div class="g-note bad"><b>חסר לפני העברה:</b><br>${c.missing.map(x=>'• '+x).join('<br>')}</div>`:''}
+          ${c.status==='DRAFT'?`<button class="g-btn" id="ccChk">בדוק מה חסר</button>`:`
+            <p class="g-sub" style="margin-bottom:8px">הכל מוכן. העתק את הפרטים, פתח את אתר מוקד טבע והזדהה שם. <b>טיבוס לא שומרת סיסמה או קוד.</b></p>
+            <div class="g-copy">${[['שם הטיול',c.title],['תאריך',heD(c.date)+(c.endDate?' עד '+heD(c.endDate):'')],['שכבות',GR[c.gFrom]+(c.gTo!==c.gFrom?' עד '+GR[c.gTo]:'')],['מספר מטיילים',c.count],...c.rows.filter(r=>!r.origin).map((r,i)=>[`תחנה ${i+1}`,r.site+' · '+r.act]),['אחראי בשטח',c.leader.name+' · '+c.leader.phone]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b><button data-cp="${esc(v)}" aria-label="העתק ${k}">העתק</button></div>`).join('')}</div>
+            <a class="g-btn acc" id="ccOpen" href="${PORTAL}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;margin-top:10px">פתח את אתר מוקד טבע ↗</a>
+            ${c.status==='HANDOFF'?`<label class="g-lab" for="ccNo">אחרי השליחה שם: מספר הטיול שקיבלת</label><div class="g-g2" style="grid-template-columns:1fr auto"><input class="g-inp" id="ccNo" dir="ltr" style="text-align:right" placeholder="מספר טיול"><button class="g-btn" id="ccNoB" style="min-height:50px">שמור</button></div>`:''}`}
+        `:`
+          <div class="g-sum" style="margin-top:0"><div><span>מספר טיול</span><b class="mono">${esc(c.extNo)}</b></div><div style="border:0"><span>מה זה אומר</span><b>הבקשה נרשמה. זה עדיין לא אישור.</b></div></div>
+          ${c.status==='SUBMITTED'?`<label class="g-lab" for="ccF">כשמגיע האישור הרשמי — העלה אותו</label><input class="g-inp" type="file" id="ccF" accept=".pdf,image/*" style="padding:10px">`:''}
+          ${c.status==='RECEIVED'?`<div class="g-note warn">המסמך <b>${esc(c.doc)}</b> התקבל. בדוק שהוא מתאים לגרסה ${c.rev}: תאריך, מסלול, כמות ואחראי.</div>
+            <label class="g-check2"><input type="checkbox" id="ccDR" ${c.checks.dayReq?'checked':''}> במסמך כתוב שנדרש גם אישור יום</label>
+            <button class="g-btn" id="ccV">בדקתי, המסמך מתאים לגרסה ${c.rev}</button>`:''}
+          ${c.status==='VERIFIED'?`<div class="g-note ok">נבדק בידי ${c.verified.by} · ${c.verified.at} · גרסה ${c.verified.rev}. מסמך: ${esc(c.doc)}${c.req.guidance?`<br>הנחיות מהמסמך: ${esc(c.req.guidance)}`:''}</div>`:''}`}
+      </div>
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">6. מוכנות ליציאה <small>${ready?'הכל סגור':'יש משימות פתוחות'}</small></div>
+        ${tasks.map(([k,s,v])=>`<div class="g-task"><i class="${s}"></i><span><b>${k}</b><small>${v}</small></span></div>`).join('')}
+        <label class="g-check2"><input type="checkbox" id="ccMg" ${c.checks.mgr?'checked':''}> מנהל המוסד אישר את הטיול</label>
+        <label class="g-check2"><input type="checkbox" id="ccOb" ${c.checks.outbound?'checked':''}> ביצעתי וידוא יציאה בערב הטיול</label>
+        ${c.checks.dayReq?`<label class="g-check2"><input type="checkbox" id="ccDy" ${c.checks.day?'checked':''}> התקבל אישור יום</label>`:''}
+        <p class="g-sub" style="font-size:.78rem;margin-top:6px">הרשימה הזאת היא כלי עזר פנימי. היא לא אישור רשמי.</p>
+      </div>
+
+      <div class="g-card"><div class="g-sec" style="margin-top:0">היסטוריה</div>
+        ${c.hist.slice().reverse().map(([a,b])=>`<div class="g-hist"><span>${a}</span><small>${b}</small></div>`).join('')}
+      </div>`,'',{still:drawn});drawn=true;
+    sheet.querySelector('.g-body').scrollTop=y;
+    const on=(id,ev,f)=>{const e=$(id);if(e)e[ev]=f};
+    const fld=(id,key,lbl,conv=v=>v)=>on(id,'onchange',e=>{c[key]=conv(e.target.value);caseChanged(c,lbl);draw()});
+    on('#ccT','onchange',e=>{c.title=e.target.value.trim();caseChanged(c,'שם הטיול');draw()});
+    fld('#ccD','date','תאריך');fld('#ccE','endDate','תאריך');fld('#ccGF','gFrom','שכבות',Number);fld('#ccGT','gTo','שכבות',Number);
+    fld('#ccN','count','מספר המטיילים',v=>parseInt(v,10)||0);
+    sheet.querySelectorAll('[data-rs]').forEach(e=>e.onchange=()=>{c.rows.find(r=>r.id==e.dataset.rs).site=e.value;caseChanged(c,'מסלול');draw()});
+    sheet.querySelectorAll('[data-ra]').forEach(e=>e.onchange=()=>{c.rows.find(r=>r.id==e.dataset.ra).act=e.value;caseChanged(c,'מסלול');draw()});
+    sheet.querySelectorAll('[data-rx]').forEach(e=>e.onclick=()=>{c.rows=c.rows.filter(r=>r.id!=e.dataset.rx);caseChanged(c,'מסלול');draw()});
+    on('#ccAdd','onclick',()=>{c.rows.push({id:rid++,site:'',act:'',time:'',origin:false});caseChanged(c,'מסלול');draw()});
+    on('#ccLN','onchange',e=>{c.leader.name=e.target.value;caseChanged(c,'אחראי');draw()});
+    on('#ccLP','onchange',e=>{c.leader.phone=e.target.value;caseChanged(c,'אחראי');draw()});
+    const num=v=>v.trim()===''?null:Math.max(0,parseInt(v,10)||0);
+    on('#ccRM','onchange',e=>{c.req.medical=num(e.target.value);draw()});
+    on('#ccRS','onchange',e=>{c.req.security=num(e.target.value);draw()});
+    on('#ccRT','onchange',e=>{c.req.tracking=e.target.value;draw();const d=sheet.querySelector('.g-det');if(d)d.open=true});
+    on('#ccIM','onchange',e=>{const v=e.target.value.replace(/\D/g,'');if(v&&v.length!==15){toast('מספר מכשיר צריך 15 ספרות','stop');return}c.imei=v;draw()});
+    on('#ccChk','onclick',()=>{c.missing=caseMissing(c);if(!c.missing.length){c.status='READY';c.hist.push(['כל הפרטים מוכנים להעברה',nowS()]);toast('הכל מוכן. לא נשלח שום דבר — עכשיו מעבירים לאתר מוקד טבע')}else toast('יש פרטים חסרים','stop');draw()});
+    on('#ccOpen','onclick',()=>{if(c.status==='READY'){c.status='HANDOFF';c.hist.push(['נפתח אתר מוקד טבע להגשה',nowS()]);setTimeout(draw,300)}});
+    on('#ccNoB','onclick',()=>{const v=$('#ccNo').value.trim();if(!v){toast('כתוב את מספר הטיול שקיבלת','stop');return}c.extNo=v;c.status='SUBMITTED';c.hist.push([`דווח מספר טיול ${v}`,nowS()]);toast('נשמר. הבקשה נרשמה — זה עדיין לא אישור','wait');draw()});
+    on('#ccF','onchange',e=>{const f=e.target.files[0];if(!f)return;if(!/\.(pdf|png|jpe?g)$/i.test(f.name)||f.size>10*1024*1024){toast('אפשר להעלות רק PDF או תמונה עד 10MB','stop');return}c.doc=f.name;c.status='RECEIVED';c.hist.push([`הועלה מסמך ${f.name}`,nowS()]);draw()});
+    on('#ccDR','onchange',e=>{c.checks.dayReq=e.target.checked;draw()});
+    on('#ccV','onclick',()=>{c.status='VERIFIED';c.verified={by:'מנהל המוסד',at:nowS(),rev:c.rev};c.hist.push([`האישור נבדק מול גרסה ${c.rev}`,nowS()]);toast('נרשם שהאישור נבדק מול הגרסה הנוכחית');draw()});
+    on('#ccRe','onclick',()=>{c.status='SUBMITTED';c.doc=null;c.checks.dayReq=null;c.checks.day=false;c.hist.push([`דווח עדכון גרסה ${c.rev} מול הלשכה`,nowS()]);toast('נרשם. מחכים למסמך אישור מעודכן','wait');draw()});
+    on('#ccMg','onchange',e=>{c.checks.mgr=e.target.checked;draw()});
+    on('#ccOb','onchange',e=>{c.checks.outbound=e.target.checked;draw()});
+    on('#ccDy','onchange',e=>{c.checks.day=e.target.checked;draw()});
+    sheet.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const v=b.dataset.cp;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('הועתק'),()=>toast('לא הצלחתי להעתיק. סמן את הטקסט והעתק ידנית','wait'))});
+  };
+  draw();
 };
 MS.zone=()=>{M.d=newDraft();M.d.zone=true;mgo('where')};
 MS.where0=MS.where;MS.where=function(){if(!M.d)M.d=newDraft();MS.where0()};
