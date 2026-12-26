@@ -1506,6 +1506,51 @@ const GR=['גן','א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳','ט׳',
 const CST={DRAFT:['טיוטה','gray'],READY:['מוכן להעברה','wait'],HANDOFF:['הועבר לאתר מוקד טבע','wait'],SUBMITTED:['דווח שנשלח · זה עדיין לא אישור','wait'],RECEIVED:['התקבל מסמך · ממתין לבדיקה','wait'],VERIFIED:['אישור נבדק מול הגרסה','go'],STALE:['השתנה אחרי ההגשה · צריך לעדכן','stop']};
 const FLOW=['DRAFT','READY','HANDOFF','SUBMITTED','RECEIVED','VERIFIED'];
 const FLOWL=['טיוטה','מוכן','הועבר','דווח שנשלח','מסמך התקבל','נבדק'];
+CST.UNKNOWN=['לא ברור אם הבקשה נקלטה · בודקים','stop'];
+/* ---- coordination adapters: manual (today) · mock (demo of a future API) · authorized_api (off until a signed agreement) ---- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const DEMO_SITES=[
+  {id:'DEMO-S-101',label:'צפת · העיר העתיקה',acts:['סיור רגלי בעיר','ביקור בבתי כנסת עתיקים']},
+  {id:'DEMO-S-102',label:'נחל עמוד · מסלול מסומן',acts:['הליכה במסלול מסומן','פיקניק בחניון מוסדר']},
+  {id:'DEMO-S-103',label:'מירון · חניון מוסדר',acts:['עלייה לציון','פיקניק בחניון מוסדר']},
+  {id:'DEMO-S-104',label:'ירושלים · העיר העתיקה',acts:['סיור רגלי בעיר','ביקור בכותל המערבי']},
+  {id:'DEMO-S-105',label:'טבריה · הטיילת',acts:['סיור רגלי בעיר','ביקור בקברי צדיקים']},
+  {id:'DEMO-S-106',label:'נחל כזיב · מסלול מים',acts:['הליכה במים','הליכה במסלול מסומן']}
+];
+const MOCK_DB={};   // idempotencyKey -> {no, polls}
+const ADAPTERS={
+  manual:{mode:'manual',label:'ידני (היום)',
+    async prepareHandoff(c){const m=caseMissing(c);return{missing:m,officialPortalUrl:PORTAL,ready:!m.length}}},
+  mock:{mode:'mock',label:'חיבור API (הדגמה)',
+    async prepareHandoff(c){const m=caseMissing(c);return{missing:m,officialPortalUrl:PORTAL,ready:!m.length}},
+    async searchSites(q){await wait(250);return DEMO_SITES.filter(s=>!q||s.label.includes(q)).map(s=>({label:s.label,externalId:s.id,verified:false}))},
+    async getActivities(id){await wait(150);return(DEMO_SITES.find(s=>s.id===id)?.acts||[]).map((a,i)=>({label:a,externalId:id+'-A'+(i+1),verified:false}))},
+    async getRequirements(c){await wait(700);const water=c.rows.some(r=>/מים|נחל/.test(r.site+r.act));const n=c.count||0;
+      return{source:'mock',observedAt:nowS(),complete:true,categories:[{code:'MEDIC',label:'ליווי רפואי',quantity:Math.max(1,Math.ceil(n/200))},{code:'SEC',label:'אבטחה',quantity:n>150?2:1}],tracking:water?'satellite':'cellular',guidance:water?'הדגמה: במסלול מים נדרשת הצטיידות לוויינית':'הדגמה: עצירה רק בחניונים מוסדרים'}},
+    async submit(c,key,{fail}={}){await wait(900);
+      if(!MOCK_DB[key])MOCK_DB[key]={no:'DEMO-'+(70000+Math.floor(Math.random()*9999)),polls:0};
+      if(fail){const e=new Error('timeout');e.unknown=true;throw e}
+      return{externalTripNumber:MOCK_DB[key].no,rawStatus:'הדגמה: נקלט'}},
+    async findByKey(key){await wait(500);return MOCK_DB[key]?{externalTripNumber:MOCK_DB[key].no,rawStatus:'הדגמה: נקלט'}:null},
+    async getStatus(no){await wait(500);const r=Object.values(MOCK_DB).find(x=>x.no===no);if(!r)return{rawStatus:'הדגמה: לא נמצא'};r.polls++;
+      return{rawStatus:r.polls<2?'הדגמה: בטיפול הלשכה':'הדגמה: אושר'}}},
+  authorized_api:{mode:'authorized_api',label:'API רשמי',enabled:false}
+};
+const normPh=p=>String(p||'').replace(/\D/g,'');
+function leaderConflict(c){const ph=normPh(c.leader.phone);if(!ph)return null;return M.trips.map(t=>t.cc).find(o=>o&&o!==c&&o.date===c.date&&normPh(o.leader.phone)===ph)||null}
+function apiBlock(c,locked){
+  const send=`<label class="g-check2"><input type="checkbox" id="ccCons" ${c.consent?'checked':''}> אני מאשר לשלוח את גרסה ${c.rev} בשם המוסד</label>
+    <label class="g-check2" style="font-weight:500;color:var(--ink2)"><input type="checkbox" id="ccSim" ${c.simFail?'checked':''}> הדגמה: דמה ניתוק באמצע השליחה</label>
+    <button class="g-btn acc" id="ccSend" ${!c.consent||c.busy?'disabled':''}>${c.busy?'שולח…':`שלח גרסה ${c.rev} דרך ה-API (הדגמה)`}</button>`;
+  if(c.status==='UNKNOWN')return`<div class="g-note bad">החיבור נקטע באמצע השליחה. <b>לא שולחים שוב</b> לפני שבודקים אם הבקשה כבר נקלטה, כדי שלא תיווצר בקשה כפולה.</div><button class="g-btn" id="ccFind" ${c.busy?'disabled':''}>${c.busy?'בודק…':'בדוק אם הבקשה נקלטה'}</button>`;
+  if(c.status==='STALE')return`<div class="g-note bad">שינית פרטים אחרי ההגשה. גרסה ${c.rev} צריכה להישלח מחדש. האישור הקודם לא עובר אליה.</div>`+send;
+  if(!locked)return(c.missing&&c.missing.length?`<div class="g-note bad"><b>חסר לפני שליחה:</b><br>${c.missing.map(x=>'• '+x).join('<br>')}</div>`:'')+send;
+  return`<div class="g-sum" style="margin-top:0"><div><span>מספר טיול</span><b class="mono">${esc(c.extNo)}</b></div><div><span>סטטוס כפי שהתקבל</span><b>${esc(c.raw||'—')}</b></div><div style="border:0"><span>מה זה אומר</span><b>${c.status==='RECEIVED'?'התקבל אישור הדגמה':'הבקשה נקלטה. זה עדיין לא אישור.'}</b></div></div>
+    ${c.status==='SUBMITTED'?`<button class="g-btn" id="ccPoll" ${c.busy?'disabled':''}>${c.busy?'בודק…':'רענן סטטוס'}</button>`:''}
+    ${c.status==='RECEIVED'?`<div class="g-note warn">זה אישור <b>הדגמה</b>. במערכת האמיתית אדם מוסמך יבדוק את המסמך הרשמי מול הגרסה, ורק אז יופיע "נבדק". אישור הדגמה לעולם לא מסומן כאישור אמיתי.</div>`:''}`;
+}
+const keyOf=c=>{const s=JSON.stringify([c.title,c.date,c.endDate,c.gFrom,c.gTo,c.count,c.rows.map(r=>[r.site,r.act]),c.leader]);let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))|0;return 'k'+c.rev+'-'+(h>>>0).toString(36)};
+
 const isoIn=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
 const heD=s=>s?s.split('-').reverse().join('.'):'';
 const nowS=()=>{const d=new Date();return heD(d.toISOString().slice(0,10))+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -1515,7 +1560,7 @@ function getCase(t){
   const sites=t.zone?[['צפת','סיור בעיר העתיקה'],['נחל עמוד','הליכה במסלול מסומן']]:[[t.to,'סיור']];
   const c={rev:1,status:'DRAFT',title:`${t.name} · ${t.to}`,date:/^\d{4}-/.test(t.dateIso||'')?t.dateIso:isoIn(t.stage===2?0:12),endDate:'',gFrom:5,gTo:6,count:t.buses?t.buses*48:240,
     rows:[{id:rid++,site:t.from||FROM,act:'יציאה מהמוסד',time:t.dep||'08:00',origin:true},...sites.map(([s,a],i)=>({id:rid++,site:s,act:a,time:i?'12:30':'10:00',origin:false}))],
-    leader:{name:'',phone:''},req:{tracking:'unknown',medical:null,security:null,guidance:''},imei:'',extNo:'',doc:null,verified:null,checks:{mgr:false,outbound:false,dayReq:null,day:false},hist:[['נפתח תיק תיאום',nowS()]],missing:null};
+    mode:'manual',raw:'',busy:false,consent:false,simFail:false,catalog:null,leader:{name:'',phone:''},req:{tracking:'unknown',medical:null,security:null,guidance:'',source:''},imei:'',app:{installed:false,perms:false},extNo:'',doc:null,verified:null,checks:{mgr:false,outbound:false,dayReq:null,day:false},hist:[['נפתח תיק תיאום',nowS()]],missing:null};
   if(t.stage===2){Object.assign(c,{status:'VERIFIED',extNo:'DEMO-48213',doc:'אישור_טיול_DEMO.pdf',verified:{by:'מנהל המוסד',at:'אתמול 18:40',rev:1},leader:{name:'הרב שלמה כהן',phone:'050-1234567'},req:{tracking:'cellular',medical:1,security:0,guidance:'עצירה רק בחניונים מוסדרים'}});c.checks={mgr:true,outbound:true,dayReq:false,day:false};c.hist.push(['דווח מספר טיול DEMO-48213','שלשום'],['התקבל מסמך אישור','אתמול'],['האישור נבדק מול גרסה 1','אתמול 18:40'])}
   return t.cc=c;
 }
@@ -1553,6 +1598,8 @@ MS.coord=function(){
       ['מסמך אישור רשמי',c.doc?(c.status==='VERIFIED'?'go':'wait'):'gray',c.doc?esc(c.doc):'עוד לא הועלה'],
       ['אישור מנהל המוסד',c.checks.mgr?'go':'gray',c.checks.mgr?'אושר':'פתוח'],
       ['מכשיר איתור',c.req.tracking==='satellite'?(c.imei?'go':'stop'):c.req.tracking==='unknown'?'gray':'go',c.req.tracking==='satellite'?(c.imei?'מספר מכשיר הוזן':'נדרש מכשיר לווייני · חסר מספר מכשיר'):c.req.tracking==='unknown'?'לא ידוע עדיין':c.req.tracking==='cellular'?'סלולרי':'לא נדרש'],
+      ['אפליקציית "מוקד טבע און ליין"',c.app.installed?'go':'gray',c.app.installed?'הותקנה בטלפון של האחראי והרשאות מיקום ניתנו':'צריך להתקין "עולם קטן" בטלפון של האחראי ולתת הרשאות מיקום'],
+      ['האחראי משויך רק לטיול הזה באותו יום',!normPh(c.leader.phone)?'gray':leaderConflict(c)?'stop':'go',!normPh(c.leader.phone)?'עוד לא הוזן אחראי':leaderConflict(c)?'אותו טלפון רשום גם ב"'+esc(leaderConflict(c).title)+'" · האפליקציה לא תשדר מיקום':'תקין'],
       ['וידוא יציאה בערב הטיול',c.checks.outbound?'go':'gray',c.checks.outbound?'בוצע · זה לא אישור יום':'פתוח'],
       ...(c.checks.dayReq?[['אישור יום (נדרש לפי המסמך)',c.checks.day?'go':'stop',c.checks.day?'התקבל':'עוד לא התקבל']]:[])
     ];
@@ -1578,9 +1625,13 @@ MS.coord=function(){
           <span class="g-stopn">${r.origin?'●':i}</span>
           <div style="flex:1;min-width:0">
             ${r.origin?`<b>${esc(r.site)}</b><small>יציאה מהמוסד · ${r.time}</small>`:`
+            ${c.mode==='mock'&&c.catalog?`
+            <select class="g-inp sm" data-ms="${r.id}" aria-label="אתר בתחנה ${i}"><option value="">בחר אתר מהקטלוג…</option>${c.catalog.map(s=>`<option value="${s.externalId}"${s.externalId===r.extSite?' selected':''}>${esc(s.label)}</option>`).join('')}</select>
+            <select class="g-inp sm" data-ma="${r.id}" aria-label="פעילות בתחנה ${i}" ${r.extSite?'':'disabled'}><option value="">בחר פעילות…</option>${(r.acts||[]).map(a=>`<option value="${a.externalId}"${a.externalId===r.extAct?' selected':''}>${esc(a.label)}</option>`).join('')}</select>
+            <span class="g-pill ${r.extSite?'hot':'wait'}" style="margin-top:4px">${r.extSite?'נבחר מקטלוג הדגמה · '+r.extSite:'צריך לבחור מהקטלוג'}</span>`:`
             <input class="g-inp sm" data-rs="${r.id}" value="${esc(r.site)}" placeholder="שם האתר" aria-label="אתר בתחנה ${i}">
             <input class="g-inp sm" data-ra="${r.id}" value="${esc(r.act)}" placeholder="פעילות" aria-label="פעילות בתחנה ${i}">
-            <span class="g-pill wait" style="margin-top:4px">טרם אומת מול הקטלוג הרשמי</span>`}
+            <span class="g-pill wait" style="margin-top:4px">טרם אומת מול הקטלוג הרשמי</span>`}`}
           </div>
           ${r.origin?'':`<button class="g-x" data-rx="${r.id}" aria-label="הסר תחנה">✕</button>`}
         </div>`).join('')}
@@ -1597,6 +1648,8 @@ MS.coord=function(){
       <div class="g-card"><div class="g-sec" style="margin-top:0">4. ליווי ואיתור <small>רק לפי מסמך רשמי</small></div>
         <p class="g-sub" style="font-size:.85rem">טיבוס לא מחשבת דרישות ליווי. מה שלא התקבל מהגורם הרשמי מוצג כ"לא ידוע", לא כאפס.</p>
         <div class="g-sum"><div><span>ליווי רפואי</span>${unk(c.req.medical)}</div><div><span>אבטחה</span>${unk(c.req.security)}</div><div style="border:0"><span>איתור</span>${c.req.tracking==='unknown'?unk(null):`<b>${{none:'לא נדרש',cellular:'סלולרי',satellite:'לווייני'}[c.req.tracking]}</b>`}</div></div>
+        ${c.req.source?`<p class="g-sub" style="font-size:.78rem;margin-top:6px">מקור: ${c.req.source}</p>`:''}
+        ${c.mode==='mock'?`<button class="g-btn soft" id="ccReq" style="min-height:46px;margin-top:8px" ${c.busy?'disabled':''}>קבל דרישות דרך ה-API (הדגמה)</button>`:''}
         <details class="g-det"><summary>רשום לפי המסמך שקיבלת</summary>
           <div class="g-g2"><div><label class="g-lab" for="ccRM">מלווים רפואיים</label><input class="g-inp" id="ccRM" inputmode="numeric" value="${c.req.medical??''}" placeholder="לא ידוע"></div><div><label class="g-lab" for="ccRS">מאבטחים</label><input class="g-inp" id="ccRS" inputmode="numeric" value="${c.req.security??''}" placeholder="לא ידוע"></div></div>
           <label class="g-lab" for="ccRT">איתור</label><select class="g-inp" id="ccRT">${[['unknown','לא ידוע'],['none','לא נדרש'],['cellular','סלולרי'],['satellite','לווייני']].map(([v,l])=>`<option value="${v}"${v===c.req.tracking?' selected':''}>${l}</option>`).join('')}</select>
@@ -1604,7 +1657,10 @@ MS.coord=function(){
         </details>
       </div>
 
-      <div class="g-card"><div class="g-sec" style="margin-top:0">5. הגשה באתר מוקד טבע</div>
+      <div class="g-card"><div class="g-sec" style="margin-top:0">5. הגשה</div>
+        <div class="g-seg" style="margin-top:0">${Object.values(ADAPTERS).map(A=>`<button data-mode="${A.mode}" aria-pressed="${c.mode===A.mode}" ${A.enabled===false?'disabled title="ממתין להסכם עם מוקד טבע"':''}>${A.label}${A.enabled===false?' · כבוי':''}</button>`).join('')}</div>
+        <p class="g-sub" style="font-size:.78rem;margin:6px 0 10px">${c.mode==='mock'?'מצב הדגמה: שום דבר לא נשלח באמת. כל מספר מתחיל ב-DEMO, ואי אפשר לסמן ממנו אישור אמיתי.':'"API רשמי" יופעל רק אחרי הסכם בכתב עם מוקד טבע ומשרד החינוך.'}</p>
+        ${c.mode==='mock'?apiBlock(c,locked):`
         ${c.status==='STALE'?`<div class="g-note bad">שינית פרטים אחרי ההגשה. צריך לעדכן את השינוי באתר מוקד טבע או מול לשכת התיאום. האישור הקודם לא חל אוטומטית על גרסה ${c.rev}.</div><button class="g-btn" id="ccRe">עדכנתי את השינוי מול הלשכה</button>`:
         !locked?`
           ${c.missing&&c.missing.length?`<div class="g-note bad"><b>חסר לפני העברה:</b><br>${c.missing.map(x=>'• '+x).join('<br>')}</div>`:''}
@@ -1620,13 +1676,16 @@ MS.coord=function(){
             <label class="g-check2"><input type="checkbox" id="ccDR" ${c.checks.dayReq?'checked':''}> במסמך כתוב שנדרש גם אישור יום</label>
             <button class="g-btn" id="ccV">בדקתי, המסמך מתאים לגרסה ${c.rev}</button>`:''}
           ${c.status==='VERIFIED'?`<div class="g-note ok">נבדק בידי ${c.verified.by} · ${c.verified.at} · גרסה ${c.verified.rev}. מסמך: ${esc(c.doc)}${c.req.guidance?`<br>הנחיות מהמסמך: ${esc(c.req.guidance)}`:''}</div>`:''}`}
+`}
       </div>
 
       <div class="g-card"><div class="g-sec" style="margin-top:0">6. מוכנות ליציאה <small>${ready?'הכל סגור':'יש משימות פתוחות'}</small></div>
         ${tasks.map(([k,s,v])=>`<div class="g-task"><i class="${s}"></i><span><b>${k}</b><small>${v}</small></span></div>`).join('')}
         <label class="g-check2"><input type="checkbox" id="ccMg" ${c.checks.mgr?'checked':''}> מנהל המוסד אישר את הטיול</label>
+        <label class="g-check2"><input type="checkbox" id="ccApp" ${c.app.installed?'checked':''}> האחראי התקין את האפליקציה ונתן הרשאות מיקום</label>
         <label class="g-check2"><input type="checkbox" id="ccOb" ${c.checks.outbound?'checked':''}> ביצעתי וידוא יציאה בערב הטיול</label>
         ${c.checks.dayReq?`<label class="g-check2"><input type="checkbox" id="ccDy" ${c.checks.day?'checked':''}> התקבל אישור יום</label>`:''}
+        <div class="g-note">בבוקר הטיול האחראי פותח את האפליקציה בטלפון שרשום באישור ולוחץ "התחל". אם האחראי התחלף, מעדכנים קודם באתר מוקד טבע. טיבוס לא אוספת מיקום ולא מחליפה את כפתור המצוקה של האפליקציה.</div>
         <p class="g-sub" style="font-size:.78rem;margin-top:6px">הרשימה הזאת היא כלי עזר פנימי. היא לא אישור רשמי.</p>
       </div>
 
@@ -1655,8 +1714,32 @@ MS.coord=function(){
     on('#ccNoB','onclick',()=>{const v=$('#ccNo').value.trim();if(!v){toast('כתוב את מספר הטיול שקיבלת','stop');return}c.extNo=v;c.status='SUBMITTED';c.hist.push([`דווח מספר טיול ${v}`,nowS()]);toast('נשמר. הבקשה נרשמה — זה עדיין לא אישור','wait');draw()});
     on('#ccF','onchange',e=>{const f=e.target.files[0];if(!f)return;if(!/\.(pdf|png|jpe?g)$/i.test(f.name)||f.size>10*1024*1024){toast('אפשר להעלות רק PDF או תמונה עד 10MB','stop');return}c.doc=f.name;c.status='RECEIVED';c.hist.push([`הועלה מסמך ${f.name}`,nowS()]);draw()});
     on('#ccDR','onchange',e=>{c.checks.dayReq=e.target.checked;draw()});
-    on('#ccV','onclick',()=>{c.status='VERIFIED';c.verified={by:'מנהל המוסד',at:nowS(),rev:c.rev};c.hist.push([`האישור נבדק מול גרסה ${c.rev}`,nowS()]);toast('נרשם שהאישור נבדק מול הגרסה הנוכחית');draw()});
+    on('#ccV','onclick',()=>{if(/^DEMO-/i.test(c.extNo)&&c.mode==='mock'){toast('אי אפשר לאשר מספר הדגמה','stop');return}c.status='VERIFIED';c.verified={by:'מנהל המוסד',at:nowS(),rev:c.rev};c.hist.push([`האישור נבדק מול גרסה ${c.rev}`,nowS()]);toast('נרשם שהאישור נבדק מול הגרסה הנוכחית');draw()});
     on('#ccRe','onclick',()=>{c.status='SUBMITTED';c.doc=null;c.checks.dayReq=null;c.checks.day=false;c.hist.push([`דווח עדכון גרסה ${c.rev} מול הלשכה`,nowS()]);toast('נרשם. מחכים למסמך אישור מעודכן','wait');draw()});
+    on('#ccApp','onchange',e=>{c.app.installed=e.target.checked;draw()});
+    const A=()=>ADAPTERS[c.mode];
+    sheet.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{const m=b.dataset.mode;if(m===c.mode||ADAPTERS[m].enabled===false)return;
+      if(['SUBMITTED','RECEIVED','VERIFIED','UNKNOWN'].includes(c.status)){toast('אי אפשר להחליף שיטה אחרי הגשה','stop');return}
+      c.mode=m;c.missing=null;if(c.status==='READY'||c.status==='HANDOFF')c.status='DRAFT';c.hist.push(['שיטת ההגשה: '+ADAPTERS[m].label,nowS()]);
+      if(m==='mock'&&!c.catalog){c.busy=true;draw();c.catalog=await ADAPTERS.mock.searchSites('');c.busy=false}draw()});
+    sheet.querySelectorAll('[data-ms]').forEach(e=>e.onchange=async()=>{const r=c.rows.find(x=>x.id==e.dataset.ms);const s=c.catalog.find(x=>x.externalId===e.value);
+      r.extSite=s?s.externalId:null;r.site=s?s.label:'';r.act='';r.extAct=null;r.acts=s?await A().getActivities(s.externalId):[];caseChanged(c,'מסלול');draw()});
+    sheet.querySelectorAll('[data-ma]').forEach(e=>e.onchange=()=>{const r=c.rows.find(x=>x.id==e.dataset.ma);const a=(r.acts||[]).find(x=>x.externalId===e.value);r.extAct=a?a.externalId:null;r.act=a?a.label:'';caseChanged(c,'מסלול');draw()});
+    on('#ccReq','onclick',async()=>{c.busy=true;draw();const q=await A().getRequirements(c);c.busy=false;
+      c.req.medical=q.categories.find(x=>x.code==='MEDIC')?.quantity??null;c.req.security=q.categories.find(x=>x.code==='SEC')?.quantity??null;c.req.tracking=q.tracking;c.req.guidance=q.guidance||'';c.req.source='הדגמה · '+q.observedAt;
+      c.hist.push(['התקבלו דרישות ליווי (הדגמה)',nowS()]);toast('התקבלו דרישות לדוגמה. במערכת האמיתית הן יגיעו ממוקד טבע');draw()});
+    on('#ccCons','onchange',e=>{c.consent=e.target.checked;draw()});
+    on('#ccSim','onchange',e=>{c.simFail=e.target.checked;draw()});
+    on('#ccSend','onclick',async()=>{if(c.busy)return;const p=await A().prepareHandoff(c);if(!p.ready){c.missing=p.missing;toast('יש פרטים חסרים','stop');draw();return}
+      const key=keyOf(c);c.busy=true;c.missing=null;draw();
+      try{const r=await A().submit(c,key,{fail:c.simFail});c.extNo=r.externalTripNumber;c.raw=r.rawStatus;c.status='SUBMITTED';c.doc=null;c.hist.push([`נשלחה גרסה ${c.rev} דרך ה-API (הדגמה) · ${r.externalTripNumber}`,nowS()]);toast('נשלח בהדגמה. הבקשה נקלטה — זה עדיין לא אישור','wait')}
+      catch(err){c.status='UNKNOWN';c.pendingKey=key;c.simFail=false;c.hist.push(['החיבור נקטע באמצע השליחה',nowS()]);toast('החיבור נקטע. בודקים לפני ששולחים שוב','stop')}
+      c.busy=false;c.consent=false;draw()});
+    on('#ccFind','onclick',async()=>{c.busy=true;draw();const r=await A().findByKey(c.pendingKey);c.busy=false;
+      if(r){c.extNo=r.externalTripNumber;c.raw=r.rawStatus;c.status='SUBMITTED';c.hist.push(['נמצא שהבקשה כבר נקלטה · '+r.externalTripNumber+' · לא נשלחה שוב',nowS()]);toast('הבקשה כבר נקלטה. לא נשלח כפול')}
+      else{c.status='DRAFT';c.hist.push(['הבקשה לא נקלטה · אפשר לשלוח שוב',nowS()]);toast('הבקשה לא נקלטה. אפשר לשלוח שוב','wait')}draw()});
+    on('#ccPoll','onclick',async()=>{c.busy=true;draw();const r=await A().getStatus(c.extNo);c.busy=false;c.raw=r.rawStatus;
+      if(/אושר/.test(r.rawStatus)){c.status='RECEIVED';c.doc='אישור_הדגמה.pdf';c.hist.push(['התקבל אישור הדגמה',nowS()])}else c.hist.push(['סטטוס: '+r.rawStatus,nowS()]);draw()});
     on('#ccMg','onchange',e=>{c.checks.mgr=e.target.checked;draw()});
     on('#ccOb','onchange',e=>{c.checks.outbound=e.target.checked;draw()});
     on('#ccDy','onchange',e=>{c.checks.day=e.target.checked;draw()});
